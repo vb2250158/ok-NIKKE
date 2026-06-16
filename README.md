@@ -1,4 +1,10 @@
-# ok-script
+# ok-NIKKE
+
+ok-NIKKE 是基于 [ok-script](https://github.com/vb2250158/ok-script) 的 NIKKE 自动化项目仓库。
+本仓库保留 ok-script 框架作为底座，并用于放置 NIKKE 专用的行为树、模板和启动脚本。
+
+## ok-script 底座
+
 * ok-script 是基于图像识别技术, 纯Python实现的, 支持Windows窗口和模拟器的自动化测试框架。
 * 框架包含UI, 截图, 输入, 设备控制, OCR, 模板匹配, 框框Debug浮层, 基于Github Action的测试, 打包, 升级/降级。
 * 基于开发一个工业级的自动化软件仅需几百行代码。
