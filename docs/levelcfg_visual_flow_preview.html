@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LevelCfg Visual Flow Preview</title>
+  <style>
+    :root {
+      --ink: #17212f;
+      --muted: #647184;
+      --soft: #eef3f7;
+      --paper: #ffffff;
+      --line: #cbd6e1;
+      --line-strong: #738295;
+      --blue: #2467d6;
+      --teal: #14877b;
+      --amber: #b76c16;
+      --red: #c83f5a;
+      --violet: #6d57c7;
+      --green: #26845f;
+      --panel: #f7fafc;
+      --node: #242b33;
+      --node-border: #637081;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, #eaf2f4 0, rgba(234, 242, 244, 0) 270px),
+        #f5f7fa;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    .app {
+      width: min(1560px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3vw, 44px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 920px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .source-card {
+      width: min(430px, 100%);
+      border: 1px solid #d8e1ea;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 13px 15px;
+      color: var(--muted);
+      font-size: 12px;
+      box-shadow: 0 12px 28px rgba(23, 33, 47, 0.06);
+    }
+
+    .source-card b { color: var(--ink); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 360px;
+      gap: 14px;
+      min-height: 760px;
+    }
+
+    .panel {
+      border: 1px solid #d8e1ea;
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 14px 34px rgba(23, 33, 47, 0.08);
+      overflow: hidden;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0;
+      padding: 14px 16px;
+      border-bottom: 1px solid #d8e1ea;
+      background: #f2f6f9;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border: 1px solid #d5e0ea;
+      border-radius: 8px;
+      background: #fff;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .level-list {
+      padding: 10px;
+      overflow: auto;
+      max-height: 704px;
+    }
+
+    .level-button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      padding: 9px;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+    }
+
+    .level-button:hover { background: #f3f7fb; }
+
+    .level-button.active {
+      background: #edf5ff;
+      border-color: #b9d3f8;
+    }
+
+    .level-number {
+      display: grid;
+      place-items: center;
+      height: 42px;
+      border-radius: 8px;
+      background: #1f2a36;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .level-button.active .level-number { background: var(--blue); }
+
+    .level-main {
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .level-sub {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .canvas-panel {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #d8e1ea;
+      background: #fbfdff;
+    }
+
+    .toolbar .pill {
+      background: #f8fafc;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #d8e1ea;
+    }
+
+    .stat {
+      min-height: 64px;
+      border: 1px solid #d8e1ea;
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 9px 10px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 850;
+      line-height: 1.1;
+    }
+
+    .flow-canvas {
+      position: relative;
+      overflow: auto;
+      background:
+        linear-gradient(#edf2f7 1px, transparent 1px),
+        linear-gradient(90deg, #edf2f7 1px, transparent 1px),
+        #fbfdff;
+      background-size: 42px 42px;
+      min-height: 500px;
+    }
+
+    .flow-board {
+      position: relative;
+      width: 1180px;
+      min-height: 560px;
+    }
+
+    svg.edges {
+      position: absolute;
+      inset: 0;
+      width: 1180px;
+      height: 560px;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .node {
+      position: absolute;
+      width: 210px;
+      min-height: 84px;
+      border: 1px solid var(--node-border);
+      border-radius: 8px;
+      background: var(--node);
+      color: #f4f7fb;
+      box-shadow: 0 12px 24px rgba(23, 33, 47, 0.18);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .node.selected {
+      outline: 3px solid #57a3ff;
+      outline-offset: 2px;
+    }
+
+    .node.disabled {
+      opacity: 0.62;
+    }
+
+    .node::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 7px;
+      background: var(--blue);
+    }
+
+    .node.level_gate::before { background: var(--green); }
+    .node.action::before { background: #55c6e8; }
+    .node.condition::before { background: #e0b845; }
+    .node.flow_choice::before { background: var(--violet); }
+    .node.subtree::before { background: var(--teal); }
+    .node.unlock::before { background: var(--amber); }
+    .node.scene::before { background: var(--red); }
+
+    .node-title {
+      padding: 11px 12px 0 17px;
+      font-size: 14px;
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    .node-detail {
+      padding: 8px 12px 12px 17px;
+      color: #b9c4d1;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 12px 16px;
+      border-top: 1px solid #d8e1ea;
+      background: #fbfdff;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #425266;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .dot.green { background: var(--green); }
+    .dot.cyan { background: #55c6e8; }
+    .dot.amber { background: var(--amber); }
+    .dot.violet { background: var(--violet); }
+    .dot.red { background: var(--red); }
+    .dot.teal { background: var(--teal); }
+
+    .detail-panel {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      min-height: 760px;
+    }
+
+    .node-form {
+      padding: 14px 16px;
+      border-bottom: 1px solid #d8e1ea;
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .field span:first-child {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .field .value {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 700;
+    }
+
+    .detail-body {
+      overflow: auto;
+      background: #101820;
+      color: #d7e0eb;
+      padding: 14px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .flow-note {
+      margin: 0;
+      padding: 12px 16px;
+      border-top: 1px solid #d8e1ea;
+      color: var(--muted);
+      background: #fbfdff;
+      font-size: 12px;
+    }
+
+    @media (max-width: 1180px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-panel {
+        min-height: 520px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>LevelCfg Visual Flow Preview</h1>
+        <p class="subtitle">从 PangHu 的 `Level.csv` 升级触发配置出发，映射到当前自动化项目 `visual_flow` 的节点、连线、属性面板和 JSON 数据形态。</p>
+      </div>
+      <div class="source-card">
+        <div><b>Unity 项目</b> C:\Data\CottonProject\PangHu</div>
+        <div><b>等级配置</b> Assets/Game/Resources/Config/Level.csv</div>
+        <div><b>任务配置</b> Assets/Game/Resources/Config/Task/TaskEvent.csv</div>
+        <div><b>自动化视图</b> ok/gui/visual_flow</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2 class="panel-title">等级轴 <span class="pill">LevelCfg</span></h2>
+        <div id="levelList" class="level-list"></div>
+      </aside>
+
+      <section class="panel canvas-panel">
+        <h2 class="panel-title">
+          <span id="flowTitle">流程画布</span>
+          <span id="flowBadge" class="pill">flow_chart</span>
+        </h2>
+        <div class="toolbar">
+          <span class="pill">nodes + edges</span>
+          <span class="pill">position.x / position.y</span>
+          <span class="pill">action / condition / flow_choice / subtree</span>
+          <span class="pill">不会覆盖行为树</span>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">升级经验</div>
+            <div id="statExp" class="stat-value">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">单价上限</div>
+            <div id="statCoin" class="stat-value">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">StartTaskEvent</div>
+            <div id="statTaskCount" class="stat-value">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">BGM</div>
+            <div id="statBgm" class="stat-value" style="font-size: 13px; line-height: 1.25;">-</div>
+          </div>
+        </div>
+        <div class="flow-canvas">
+          <div id="flowBoard" class="flow-board">
+            <svg id="edgeSvg" class="edges" viewBox="0 0 1180 560" aria-hidden="true">
+              <defs>
+                <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L9,3 z" fill="#738295"></path>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="dot green"></i>等级门槛</span>
+          <span class="legend-item"><i class="dot cyan"></i>动作任务</span>
+          <span class="legend-item"><i class="dot violet"></i>分支判断</span>
+          <span class="legend-item"><i class="dot amber"></i>解锁</span>
+          <span class="legend-item"><i class="dot red"></i>场景演出</span>
+          <span class="legend-item"><i class="dot teal"></i>子流程</span>
+        </div>
+      </section>
+
+      <aside class="panel detail-panel">
+        <h2 class="panel-title">属性面板 <span class="pill">Selected Step</span></h2>
+        <div class="node-form">
+          <div class="field"><span>名称</span><span id="detailName" class="value">-</span></div>
+          <div class="field"><span>类型</span><span id="detailType" class="value">-</span></div>
+          <div class="field"><span>来源</span><span id="detailSource" class="value">-</span></div>
+          <div class="field"><span>启用</span><span id="detailEnabled" class="value">true</span></div>
+        </div>
+        <pre id="detailJson" class="detail-body"></pre>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const levels = [
+      {
+        level: 1, exp: "5", coin: "1", taskGold: "10", taskExp: "5", bgm: "BGM_GameScene_DayL1",
+        starts: [
+          { id: "bootstrap", sketch: "新档启动", type: "subtree", desc: "关闭公告、开始游戏、跳过剧情、进入新手主线。", source: "ok_templates + 黑盒启动流程" },
+          { id: "EGuide_Warehouse_1", sketch: "修复仓库", type: "Build", desc: "修复仓库，粮食就不会受潮啦。", source: "TaskEvent.csv" },
+          { id: "EGuide_Farm_1", sketch: "种植小麦", type: "Plant", desc: "为了填饱肚子，先种植6个小麦吧。", source: "TaskEvent.csv" },
+          { id: "EHarvesting_Wheat", sketch: "收割小麦", type: "Harvest", desc: "小麦成熟啦，快去收割吧！", source: "TaskEvent.csv" }
+        ],
+        unlocks: [], scenes: []
+      },
+      {
+        level: 2, exp: "10", coin: "1", taskGold: "30", taskExp: "10", bgm: "BGM_GameScene_DayL1",
+        starts: [
+          { id: "EGuide_Mill_1", sketch: "修复磨坊", type: "Build", desc: "修复磨坊，完成三多的心愿。", completion: "StartTaskEvent#EProduction_Flour_1", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: ["LeftTopInfoUI#1", "TaskEventListUI#1"], scenes: []
+      },
+      {
+        level: 3, exp: "12", coin: "1", taskGold: "75", taskExp: "20", bgm: "BGM_GameScene_DayL2",
+        starts: [
+          { id: "EGuide_PostStation_1", sketch: "修复驿站", type: "Build", desc: "修复飞鸟驿站吧~大家都很需要食物呢！", completion: "SetUnlock#Order#1;StartTaskEvent#EOrder_Task_1;SetUnlock#Announcement#1", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: []
+      },
+      {
+        level: 4, exp: "48", coin: "4", taskGold: "150", taskExp: "", bgm: "",
+        starts: [
+          { id: "EGuide_FeedMill_1", sketch: "修复饲料厂", type: "Build", desc: "记得修复饲料厂，鱼儿再不喂就要瘦啦。", completion: "StartTaskEvent#EProduction_FishFeed_1", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_FishingGround_1", sketch: "修复渔场", type: "Build", desc: "养鱼的前提是，挖一个池塘，先修复人工渔场吧。", completion: "StartTaskEvent#EProduction_Fish_1;StartTaskEvent#EGuide_Farm_2", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_TownHall_1", sketch: "修复镇公所", type: "Build", desc: "修复镇公所，相互帮忙提升生产力吧！", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: ["Guide_FeedMillAndFishingGround"]
+      },
+      {
+        level: 5, exp: "60", coin: "3", taskGold: "150", taskExp: "0", bgm: "",
+        starts: [
+          { id: "EGuide_Extract_1", sketch: "修复榨取工坊", type: "Build", desc: "菜里没有一滴油的日子不好过！", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_AdventureFlag_1", sketch: "修复冒险营地", type: "Build", desc: "修复冒险营地，从这里出发寻宝藏吧！", completion: "ScenePerformance#Guide_AdventureFlag_1#;StartTaskEvent#EGuide_AdventureFlag_2", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: []
+      },
+      {
+        level: 6, exp: "60", coin: "3", taskGold: "150", taskExp: "0", bgm: "",
+        starts: [
+          { id: "EProduction_Tofu_1", sketch: "豆腐", type: "Production", desc: "尝试制作豆腐。", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_Develop_2", sketch: "开拓更多地块1", type: "CleanObstacle", desc: "清除更多的废墟吧，让建筑用地变得越来越大。", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_WishBar_Pre", sketch: "胖虎的心意", type: "ClickUnit", desc: "胖虎想给岛民做点什么，找小黄毛商量一下吧……", completion: "StartTaskEvent#EGuide_WishBar", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: []
+      },
+      {
+        level: 7, exp: "96", coin: "4", taskGold: "150", taskExp: "0", bgm: "",
+        starts: [
+          { id: "EvilForces_1", sketch: "恶势力来袭1", type: "ClickUnit", desc: "码头方向传来异样动静，似乎有人在闹事。", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_Bakeries_1_Pre", sketch: "猫猫们来了", type: "ClickUnit", desc: "猫猫们来了，问问他们的来意吧！", completion: "StartTaskEvent#EGuide_Bakeries_1", source: "Level.csv LevelUpBehavior" },
+          { id: "EntertainmentBuildings_2", sketch: "蒙布朗的心愿", type: "Build", desc: "漂流瓶相关娱乐建筑。", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_Develop_3", sketch: "开拓更多地块2", type: "CleanObstacle", desc: "继续清除废墟。", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: []
+      },
+      {
+        level: 8, exp: "150", coin: "4", taskGold: "150", taskExp: "0", bgm: "",
+        starts: [
+          { id: "EntertainmentBuildings_3", sketch: "淡淡的心愿", type: "Build", desc: "取水相关娱乐建筑。", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_WishingPool_1", sketch: "修复许愿池", type: "Build", desc: "看起来荒废了许久的许愿池，好好修缮一下吧！", completion: "StartTaskEvent#EGuide_WishingPool_2", source: "Level.csv LevelUpBehavior" },
+          { id: "Guide_Sugar_Pre", sketch: "阿福登岛", type: "ClickUnit", desc: "小岛上来了新的动物，去看一看吧！", completion: "StartTaskEvent#EGuide_Sugar_1", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_Develop_4", sketch: "开拓更多地块3", type: "CleanObstacle", desc: "继续清除废墟。", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: []
+      },
+      {
+        level: 9, exp: "200", coin: "5", taskGold: "150", taskExp: "0", bgm: "",
+        starts: [
+          { id: "EProduction_Biscuit_1", sketch: "饼干", type: "Production", desc: "尝试制作香脆可口的饼干吧~", source: "Level.csv LevelUpBehavior" },
+          { id: "EntertainmentBuildings_4", sketch: "司徒迷糊的心愿", type: "Build", desc: "夜间照明相关娱乐建筑。", source: "Level.csv LevelUpBehavior" },
+          { id: "Guide_Institute_Pre", sketch: "蛙博士登岛", type: "ClickUnit", desc: "小岛上来了新的动物，去看一看吧！", completion: "StartTaskEvent#EGuide_Institute", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: []
+      },
+      {
+        level: 10, exp: "250", coin: "5", taskGold: "300", taskExp: "", bgm: "",
+        starts: [
+          { id: "EGuide_Gymnasium_1", sketch: "修复体育馆", type: "Build", desc: "修复体育馆，大练特练吧~", completion: "StartTaskEvent#EGuide_Gymnasium_2", source: "Level.csv LevelUpBehavior" },
+          { id: "EntertainmentBuildings_5", sketch: "高保真的心愿", type: "Build", desc: "运动练习相关娱乐建筑。", source: "Level.csv LevelUpBehavior" },
+          { id: "Guide_ColdShop_Pre", sketch: "怀特登岛", type: "ClickUnit", desc: "小岛上来了新的动物，去看一看吧！", completion: "StartTaskEvent#EGuide_ColdShop_1", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: ["EvilForces_2#"]
+      },
+      {
+        level: 11, exp: "250", coin: "6", taskGold: "300", taskExp: "0", bgm: "",
+        starts: [
+          { id: "EntertainmentBuildings_6", sketch: "小甜甜的心愿", type: "Build", desc: "飞行体验相关娱乐建筑。", source: "Level.csv LevelUpBehavior" },
+          { id: "Guide_JuiceShop_Pre", sketch: "穆汤包登岛", type: "ClickUnit", desc: "小岛上来了新的动物，去看一看吧！", completion: "StartTaskEvent#EGuide_JuiceShop_1", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: ["RepairTree_Pre#"]
+      },
+      {
+        level: 12, exp: "280", coin: "6", taskGold: "300", taskExp: "", bgm: "",
+        starts: [
+          { id: "EProduction_Caviar_1", sketch: "鱼子酱", type: "Production", desc: "尝试制作鱼子酱。", source: "Level.csv LevelUpBehavior" },
+          { id: "EntertainmentBuildings_7", sketch: "怀特的心愿", type: "Build", desc: "看海休息相关娱乐建筑。", source: "Level.csv LevelUpBehavior" },
+          { id: "EGuide_PopularityStandingCard", sketch: "产能积分牌", type: "Build", desc: "建造产能积分牌！", source: "Level.csv LevelUpBehavior" }
+        ],
+        unlocks: [], scenes: ["EvilForces_3#"]
+      }
+    ];
+
+    const typeToNode = {
+      Build: "action",
+      Production: "action",
+      Plant: "action",
+      Harvest: "action",
+      CleanObstacle: "action",
+      ClickUnit: "condition",
+      Trade: "action",
+      Adventure: "action",
+      Gacha: "action",
+      subtree: "subtree"
+    };
+
+    let selectedLevel = levels[0];
+    let selectedNode = null;
+
+    function detailFromTask(task, index) {
+      const nodeType = typeToNode[task.type] || "action";
+      return {
+        uid: task.id === "bootstrap" ? "bootstrap" : `task_${task.id}`,
+        type: nodeType,
+        name: task.sketch || task.id,
+        position: { x: 310 + index * 250, y: 120 + (index % 2) * 128 },
+        params: {
+          action: nodeType === "action" ? mapAction(task.type) : undefined,
+          condition: nodeType === "condition" ? "template_visible_or_unit_visible" : undefined,
+          tree_path: nodeType === "subtree" ? `${task.id}.json` : undefined,
+          taskEventId: task.id,
+          completionType: task.type,
+          description: task.desc || "",
+          completionBehavior: task.completion || ""
+        },
+        source: task.source || "TaskEvent.csv",
+        enabled: true
+      };
+    }
+
+    function mapAction(type) {
+      const map = {
+        Build: "click_template_then_confirm_build",
+        Production: "open_building_and_drag_recipe",
+        Plant: "drag_crop_to_empty_field",
+        Harvest: "drag_sickle_to_mature_field",
+        CleanObstacle: "click_obstacle_and_confirm_clean",
+        Trade: "open_trade_and_submit",
+        Adventure: "open_adventure_and_start",
+        Gacha: "open_wish_and_draw"
+      };
+      return map[type] || "click_template";
+    }
+
+    function flowForLevel(level) {
+      const nodes = [
+        {
+          uid: `level_${level.level}`,
+          type: "level_gate",
+          name: `Level ${level.level}`,
+          position: { x: 40, y: 224 },
+          params: {
+            source: "Level.csv",
+            level: level.level,
+            levelUpExp: level.exp,
+            limitCoin: level.coin,
+            taskEventGold: level.taskGold,
+            taskEventExp: level.taskExp,
+            bgm: level.bgm
+          },
+          source: "Level.csv",
+          enabled: true
+        },
+        {
+          uid: `choice_${level.level}`,
+          type: "flow_choice",
+          name: "升级触发分流",
+          position: { x: 300, y: 224 },
+          params: {
+            condition: "LevelUpBehavior parsed",
+            source: "LevelUpBehavior"
+          },
+          source: "Level.csv LevelUpBehavior",
+          enabled: true
+        }
+      ];
+
+      const edges = [{ from: `level_${level.level}`, to: `choice_${level.level}` }];
+      level.starts.forEach((task, index) => {
+        const node = detailFromTask(task, index);
+        nodes.push(node);
+        edges.push({ from: `choice_${level.level}`, to: node.uid });
+
+        if (task.completion && task.completion.includes("StartTaskEvent#")) {
+          const next = task.completion.split(";").find(x => x.startsWith("StartTaskEvent#"));
+          const nextId = next ? next.split("#")[1] : "";
+          if (nextId) {
+            const followUid = `follow_${task.id}_${nextId}`;
+            nodes.push({
+              uid: followUid,
+              type: "subtree",
+              name: `后续 ${nextId}`,
+              position: { x: 560 + index * 250, y: 338 + (index % 2) * 54 },
+              params: {
+                tree_path: `${nextId}.json`,
+                sourceBehavior: task.completion
+              },
+              source: "TaskEvent.csv CompletionBehavior",
+              enabled: true
+            });
+            edges.push({ from: node.uid, to: followUid });
+          }
+        }
+      });
+
+      level.unlocks.forEach((unlock, index) => {
+        const uid = `unlock_${level.level}_${index}`;
+        nodes.push({
+          uid,
+          type: "unlock",
+          name: `解锁 ${unlock}`,
+          position: { x: 560 + index * 240, y: 36 },
+          params: { action: "SetUnlock", value: unlock },
+          source: "Level.csv LevelUpBehavior",
+          enabled: true
+        });
+        edges.push({ from: `choice_${level.level}`, to: uid });
+      });
+
+      level.scenes.forEach((scene, index) => {
+        const uid = `scene_${level.level}_${index}`;
+        nodes.push({
+          uid,
+          type: "scene",
+          name: `演出 ${scene}`,
+          position: { x: 820 + index * 230, y: 36 },
+          params: { action: "ScenePerformance", value: scene },
+          source: "Level.csv LevelUpBehavior",
+          enabled: true
+        });
+        edges.push({ from: `choice_${level.level}`, to: uid });
+      });
+
+      return {
+        schemaVersion: 1,
+        visualFlowType: "flow_chart",
+        uid: `preview_level_${level.level}`,
+        name: `Level ${level.level} 升级触发流程`,
+        description: "由 Level.csv 的 LevelUpBehavior 和 TaskEvent.csv 投影到 visual_flow 的 nodes/edges。",
+        visibleInTaskList: false,
+        nodes,
+        edges
+      };
+    }
+
+    function renderLevelList() {
+      const list = document.getElementById("levelList");
+      list.innerHTML = "";
+      levels.forEach(level => {
+        const button = document.createElement("button");
+        button.className = "level-button" + (level.level === selectedLevel.level ? " active" : "");
+        const names = level.starts.map(x => x.sketch).join(" / ") || "基础新手流程";
+        button.innerHTML = `
+          <span class="level-number">${level.level}</span>
+          <span class="level-main">Level ${level.level}<span class="level-sub">${names}</span></span>
+        `;
+        button.addEventListener("click", () => {
+          selectedLevel = level;
+          selectedNode = null;
+          render();
+        });
+        list.appendChild(button);
+      });
+    }
+
+    function drawEdges(svg, flow) {
+      const defs = svg.querySelector("defs").outerHTML;
+      svg.innerHTML = defs;
+      const byUid = Object.fromEntries(flow.nodes.map(n => [n.uid, n]));
+      flow.edges.forEach(edge => {
+        const from = byUid[edge.from];
+        const to = byUid[edge.to];
+        if (!from || !to) return;
+        const sx = from.position.x + 210;
+        const sy = from.position.y + 42;
+        const tx = to.position.x;
+        const ty = to.position.y + 42;
+        const mx = (sx + tx) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx - 8} ${ty}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "#738295");
+        path.setAttribute("stroke-width", "2.2");
+        path.setAttribute("marker-end", "url(#arrow)");
+        svg.appendChild(path);
+      });
+    }
+
+    function renderBoard(flow) {
+      const board = document.getElementById("flowBoard");
+      const svg = document.getElementById("edgeSvg");
+      board.querySelectorAll(".node").forEach(el => el.remove());
+      drawEdges(svg, flow);
+      flow.nodes.forEach(node => {
+        const el = document.createElement("button");
+        el.className = `node ${node.type}${selectedNode && selectedNode.uid === node.uid ? " selected" : ""}${node.enabled === false ? " disabled" : ""}`;
+        el.style.left = `${node.position.x}px`;
+        el.style.top = `${node.position.y}px`;
+        el.innerHTML = `
+          <div class="node-title">${escapeHtml(node.name || node.uid)}</div>
+          <div class="node-detail">${escapeHtml(nodeDetail(node))}</div>
+        `;
+        el.addEventListener("click", () => {
+          selectedNode = node;
+          renderBoard(flow);
+          renderDetail(node);
+        });
+        board.appendChild(el);
+      });
+      if (!selectedNode) {
+        selectedNode = flow.nodes[0];
+      }
+      renderDetail(selectedNode);
+    }
+
+    function nodeDetail(node) {
+      if (node.type === "level_gate") return `Level.csv · exp ${node.params.levelUpExp}`;
+      if (node.type === "flow_choice") return "LevelUpBehavior";
+      if (node.type === "subtree") return `子流程: ${node.params.tree_path || node.uid}`;
+      if (node.type === "unlock") return node.params.value;
+      if (node.type === "scene") return node.params.value;
+      return node.params.completionType || node.params.action || node.type;
+    }
+
+    function renderDetail(node) {
+      document.getElementById("detailName").textContent = node.name || "-";
+      document.getElementById("detailType").textContent = node.type || "-";
+      document.getElementById("detailSource").textContent = node.source || "-";
+      document.getElementById("detailEnabled").textContent = String(node.enabled !== false);
+      document.getElementById("detailJson").textContent = JSON.stringify(node, null, 2);
+    }
+
+    function renderStats(flow) {
+      document.getElementById("flowTitle").textContent = flow.name;
+      document.getElementById("statExp").textContent = selectedLevel.exp || "-";
+      document.getElementById("statCoin").textContent = selectedLevel.coin || "-";
+      document.getElementById("statTaskCount").textContent = String(selectedLevel.starts.length);
+      document.getElementById("statBgm").textContent = selectedLevel.bgm || "默认";
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function render() {
+      renderLevelList();
+      const flow = flowForLevel(selectedLevel);
+      renderStats(flow);
+      renderBoard(flow);
+    }
+
+    render();
+  </script>
+</body>
+</html>

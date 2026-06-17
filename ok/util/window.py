@@ -473,3 +473,49 @@ def find_all_visible_windows():
         
     win32gui.EnumWindows(callback, None)
     return windows
+
+
+def _match_window_title(title_pattern, text):
+    if not title_pattern:
+        return True
+    if isinstance(title_pattern, str):
+        return title_pattern == text
+    return re.search(title_pattern, text) is not None
+
+
+def find_visible_window_diagnostics(title=None, class_name=None, limit=20):
+    windows = []
+
+    def callback(hwnd, extra):
+        if len(windows) >= limit:
+            return False
+        if not win32gui.IsWindow(hwnd) or not win32gui.IsWindowVisible(hwnd) or not win32gui.IsWindowEnabled(hwnd):
+            return True
+
+        text = win32gui.GetWindowText(hwnd)
+        if not text or not str(text).strip():
+            return True
+
+        try:
+            cname = win32gui.GetClassName(hwnd)
+            exe_name, full_path, _ = get_exe_by_hwnd(hwnd)
+            x, y, _, _, width, height, _ = get_window_bounds(hwnd)
+            title_matches = _match_window_title(title, text)
+            class_matches = class_name is None or _match_class_name(cname, class_name) >= 0
+            windows.append({
+                "hwnd": hwnd,
+                "title": text,
+                "class": cname,
+                "exe": exe_name,
+                "full_path": full_path,
+                "size": f"{width}x{height}",
+                "title_matches": title_matches,
+                "class_matches": class_matches,
+            })
+        except Exception:
+            pass
+        return True
+
+    win32gui.EnumWindows(callback, None)
+    windows.sort(key=lambda item: (not item.get("title_matches"), not item.get("class_matches"), item.get("title", "")))
+    return windows[:limit]

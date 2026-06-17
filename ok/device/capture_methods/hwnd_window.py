@@ -217,9 +217,15 @@ class HwndWindow:
             changed = False
             exists = False
             visible, x, y, window_width, window_height, width, height, scaling = self.visible, self.x, self.y, self.window_width, self.window_height, self.width, self.height, self.scaling
+            exe_filter = self.exe_names
+            if not exe_filter and self.device_manager and hasattr(self.device_manager, 'get_windows_exe_filter'):
+                exe_filter = self.device_manager.get_windows_exe_filter()
+            elif not exe_filter and self.device_manager:
+                exe_filter = self.device_manager.config.get('selected_exe')
+
             name, find_hwnd_res, exe_full_path, real_x_offset, real_y_offset, real_width, real_height, hwnds = find_hwnd(
                 self.title,
-                self.exe_names or self.device_manager.config.get('selected_exe'),
+                exe_filter,
                 self.frame_width, self.frame_height, player_id=self.player_id, class_name=self.hwnd_class,
                 selected_hwnd=self.device_manager.config.get('selected_hwnd'),
                 top_hwnd_class=self.top_hwnd_class, last_hwnd=self.hwnd)

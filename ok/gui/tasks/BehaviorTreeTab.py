@@ -3,7 +3,7 @@ import json
 import os
 import uuid
 
-from PySide6.QtCore import QPointF, QTimer, QRectF, Qt
+from PySide6.QtCore import QEvent, QPointF, QTimer, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QImage, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (
     QGraphicsPathItem,
@@ -12,14 +12,16 @@ from PySide6.QtWidgets import (
     QGraphicsScene,
     QGraphicsTextItem,
     QGraphicsView,
+    QHBoxLayout,
     QListWidget,
     QListWidgetItem,
     QSizePolicy,
     QSplitter,
     QTreeWidget,
     QTreeWidgetItem,
+    QWidget,
 )
-from qfluentwidgets import BodyLabel, MessageBox
+from qfluentwidgets import BodyLabel, FluentIcon, MessageBox, PushButton
 
 from ok import og
 from ok.gui.Communicate import communicate
@@ -29,6 +31,8 @@ from ok.gui.visual_flow.status_store import VisualFlowStatusStore, event_node_ui
 from ok.gui.visual_flow.template_preview import add_template_preview_items
 from ok.gui.visual_flow.visual_flow_editor_tab import VisualFlowEditorTab
 from ok.gui.visual_flow.visual_flow_property_panel import localize_choice_items
+from ok.gui.visual_flow.visual_flow_property_panel import vf_tr
+from ok.gui.visual_flow.visual_flow_property_panel import VisualFlowInfoDialog
 from ok.gui.visual_flow.visual_flow_property_panel import VisualFlowPropertyPanel
 from ok.feature.VisualRuleTemplate import template_names_with_visual_rules
 from ok.task.behavior_tree import (
@@ -326,6 +330,10 @@ class BehaviorTreeGraphView(QGraphicsView):
             if uid and self.tab.open_child_visual_flow(uid):
                 event.accept()
                 return
+            if hasattr(self.tab, "show_visual_flow_info"):
+                self.tab.show_visual_flow_info()
+                event.accept()
+                return
         super().mouseDoubleClickEvent(event)
 
     def node_uid_at(self, viewport_pos):
@@ -485,10 +493,10 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         self.tree_widget.hide()
         self.graph_view = BehaviorTreeGraphView(self)
         self.property_scroll = VisualFlowPropertyPanel(
-            show_new_node_controls=True,
             show_template_insert=True,
             show_template_preview=False,
             show_last_screenshot=True,
+            show_task_header=False,
         )
         self.property_scroll.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
         self.property_panel = self.property_scroll.panel
@@ -507,13 +515,7 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         self.param_form_layout = self.property_scroll.param_form_layout
         self.last_screenshot_label = self.property_scroll.last_screenshot_label
         self.screenshot_preview = self.property_scroll.screenshot_preview
-        self.node_type_combo = self.property_scroll.new_node_type_combo
-        self.node_buttons = self.property_scroll.node_buttons
-        self.add_child_button = self.property_scroll.add_child_button
-        self.copy_node_button = self.property_scroll.copy_node_button
-        self.remove_node_button = self.property_scroll.remove_node_button
-        self.move_up_button = self.property_scroll.move_up_button
-        self.move_down_button = self.property_scroll.move_down_button
+        self.init_canvas_node_toolbar()
         self.node_param_editor = VisualNodeParamEditorModel(
             self,
             self.param_choices,
@@ -532,6 +534,7 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         self.splitter.addWidget(self.property_scroll)
         self.splitter.setSizes([220, 680, 520])
         self.add_widget(self.splitter, 1)
+        QTimer.singleShot(0, self.position_canvas_node_toolbar)
 
         self.add_child_button.clicked.connect(self.add_child_node)
         self.copy_node_button.clicked.connect(self.copy_selected_node)
@@ -555,6 +558,61 @@ class BehaviorTreeTab(VisualFlowEditorTab):
 
         self.reload_file_list()
         self.reload_templates()
+
+    def init_canvas_node_toolbar(self):
+        self.canvas_node_toolbar = QWidget(self.graph_view.viewport())
+        self.canvas_node_toolbar.setObjectName("behaviorTreeCanvasNodeToolbar")
+        self.canvas_node_toolbar.setStyleSheet("""
+            QWidget#behaviorTreeCanvasNodeToolbar {
+                background: rgba(32, 35, 39, 214);
+                border: 1px solid #4a4f57;
+                border-radius: 6px;
+            }
+        """)
+        toolbar_layout = QHBoxLayout(self.canvas_node_toolbar)
+        toolbar_layout.setContentsMargins(6, 6, 6, 6)
+        toolbar_layout.setSpacing(6)
+        self.node_type_combo = NodeTypeDropdown(vf_tr)
+        self.node_type_combo.setFixedWidth(190)
+        self.add_child_button = PushButton(FluentIcon.ADD, vf_tr("Add Child"))
+        self.copy_node_button = PushButton(FluentIcon.COPY, vf_tr("Copy Node"))
+        self.remove_node_button = PushButton(FluentIcon.REMOVE, vf_tr("Remove Node"))
+        self.move_up_button = PushButton(FluentIcon.UP, vf_tr("Move Up"))
+        self.move_down_button = PushButton(FluentIcon.DOWN, vf_tr("Move Down"))
+        self.node_buttons = [
+            self.add_child_button,
+            self.copy_node_button,
+            self.remove_node_button,
+            self.move_up_button,
+            self.move_down_button,
+        ]
+        for widget in [
+            self.node_type_combo,
+            *self.node_buttons,
+        ]:
+            toolbar_layout.addWidget(widget)
+        self.canvas_node_toolbar.adjustSize()
+        self.canvas_node_toolbar.raise_()
+        self.graph_view.viewport().installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if (
+                hasattr(self, "graph_view")
+                and watched is self.graph_view.viewport()
+                and event.type() == QEvent.Resize
+        ):
+            self.position_canvas_node_toolbar()
+        return super().eventFilter(watched, event)
+
+    def position_canvas_node_toolbar(self):
+        if not hasattr(self, "canvas_node_toolbar"):
+            return
+        self.canvas_node_toolbar.adjustSize()
+        margin = 12
+        viewport_size = self.graph_view.viewport().size()
+        x = max(margin, viewport_size.width() - self.canvas_node_toolbar.width() - margin)
+        self.canvas_node_toolbar.move(x, margin)
+        self.canvas_node_toolbar.raise_()
 
     def tree_folder(self):
         loader = self.behavior_tree_loader()
@@ -730,6 +788,52 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         self.rebuild_tree_widget(reset_view=reset_view)
         self.apply_cached_node_statuses()
         self.update_run_buttons()
+        self.clear_visual_flow_history()
+
+    def capture_visual_flow_history_state(self):
+        if not self.tree_data:
+            return None
+        item = self.tree_widget.currentItem()
+        selected_uid = item.data(0, Qt.UserRole) if item else None
+        return {
+            "path": self.current_path,
+            "data": copy.deepcopy(self.tree_data),
+            "selected_uid": selected_uid,
+        }
+
+    def restore_visual_flow_history_state(self, state):
+        if not state:
+            return
+        self.history_restoring = True
+        try:
+            self.current_path = state.get("path")
+            self.tree_data = copy.deepcopy(state.get("data") or {})
+            self.node_by_uid = {}
+            self.item_by_uid = {}
+            self.property_scroll.load_task_header(
+                self.tree_data.get("name", "") if self.tree_data else "",
+                self.tree_data.get("description", "") if self.tree_data else "",
+                bool(self.tree_data.get(VISIBLE_IN_TASK_LIST_KEY, True)) if self.tree_data else True,
+                block_signals=True,
+            )
+            self.rebuild_tree_widget()
+            selected_uid = state.get("selected_uid")
+            if selected_uid in self.item_by_uid:
+                self.select_node(selected_uid)
+            elif self.tree_data and isinstance(self.tree_data.get("root"), dict):
+                self.select_node(self.tree_data["root"].get("uid"))
+            self.apply_cached_node_statuses()
+            self.error_label.hide()
+        finally:
+            self.history_restoring = False
+
+    def commit_visual_flow_pending_edits(self):
+        try:
+            self.apply_node_json()
+            return True
+        except Exception as e:
+            self.notify_error(str(e))
+            return False
 
     def rebuild_tree_widget(self, reset_view=False):
         self.tree_widget.clear()
@@ -783,6 +887,46 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         if not self.tree_data:
             return
         header = self.property_scroll.read_task_header()
+        if (
+                self.tree_data.get("name", "") != header["name"]
+                or self.tree_data.get("description", "") != header["description"]
+                or bool(self.tree_data.get(VISIBLE_IN_TASK_LIST_KEY, True)) != header["visible_in_task_list"]
+        ):
+            self.record_visual_flow_history()
+        self.tree_data["name"] = header["name"]
+        self.tree_data["description"] = header["description"]
+        self.tree_data[VISIBLE_IN_TASK_LIST_KEY] = header["visible_in_task_list"]
+
+    def show_visual_flow_info(self):
+        if self.is_current_tree_busy() or not self.tree_data:
+            return
+        try:
+            self.apply_node_json()
+        except Exception as e:
+            self.notify_error(str(e))
+            return
+        dialog = VisualFlowInfoDialog(
+            vf_tr("Behavior Tree Info"),
+            self.tree_data.get("name", ""),
+            self.tree_data.get("description", ""),
+            bool(self.tree_data.get(VISIBLE_IN_TASK_LIST_KEY, True)),
+            self.window(),
+        )
+        if not dialog.exec():
+            return
+        header = dialog.read_header()
+        if (
+                self.tree_data.get("name", "") != header["name"]
+                or self.tree_data.get("description", "") != header["description"]
+                or bool(self.tree_data.get(VISIBLE_IN_TASK_LIST_KEY, True)) != header["visible_in_task_list"]
+        ):
+            self.record_visual_flow_history()
+        self.property_scroll.load_task_header(
+            header["name"],
+            header["description"],
+            header["visible_in_task_list"],
+            block_signals=True,
+        )
         self.tree_data["name"] = header["name"]
         self.tree_data["description"] = header["description"]
         self.tree_data[VISIBLE_IN_TASK_LIST_KEY] = header["visible_in_task_list"]
@@ -844,6 +988,10 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         node = self.current_node()
         if not node:
             return
+        if getattr(self, "_skip_next_history_record", False):
+            self._skip_next_history_record = False
+        else:
+            self.record_visual_flow_history()
         header = self.property_scroll.read_selected_node_header()
         node["name"] = header["name"]
         node["type"] = header["type"]
@@ -861,6 +1009,8 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         node = self.current_node()
         if not node:
             return
+        self.record_visual_flow_history()
+        self._skip_next_history_record = True
         node["type"] = node_type
         if node_type in {"selector", "sequence", "repeat_until", "retry", "timeout"}:
             node.setdefault("children", [])
@@ -953,6 +1103,8 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         if not isinstance(new_node, dict):
             raise ValueError("Selected node JSON must be an object")
         new_node["uid"] = uid
+        if old_node != new_node:
+            self.record_visual_flow_history()
         old_node.clear()
         old_node.update(new_node)
         if item == self.tree_widget.currentItem():
@@ -1014,10 +1166,15 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         parent_node = self.node_by_uid.get(uid)
         if parent_node is None:
             return
+        self.record_visual_flow_history()
         child = self.default_node(self.node_type_combo.current_node_type())
         parent_node.setdefault("children", []).append(child)
-        self.rebuild_tree_widget()
-        self.select_node(child["uid"])
+        self.history_restoring = True
+        try:
+            self.rebuild_tree_widget()
+            self.select_node(child["uid"])
+        finally:
+            self.history_restoring = False
 
     def remove_selected_node(self):
         if self.is_current_tree_busy():
@@ -1035,12 +1192,17 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         parent_node = self.find_parent_node(uid)
         if not parent_node:
             return
+        self.record_visual_flow_history()
         parent_node["children"] = [
             child for child in parent_node.get("children", [])
             if child.get("uid") != uid
         ]
-        self.rebuild_tree_widget()
-        self.select_node(parent_node.get("uid"))
+        self.history_restoring = True
+        try:
+            self.rebuild_tree_widget()
+            self.select_node(parent_node.get("uid"))
+        finally:
+            self.history_restoring = False
 
     def copy_selected_node(self):
         if self.is_current_tree_busy():
@@ -1058,6 +1220,7 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         node = self.node_by_uid.get(uid)
         if node is None:
             return
+        self.record_visual_flow_history()
         new_node = copy.deepcopy(node)
         self.regenerate_node_uids(new_node)
         new_node["name"] = f"{new_node.get('name', new_node.get('type', 'node'))} Copy"
@@ -1068,8 +1231,12 @@ class BehaviorTreeTab(VisualFlowEditorTab):
             children = parent_node.setdefault("children", [])
             index = next((i for i, child in enumerate(children) if child.get("uid") == uid), len(children) - 1)
             children.insert(index + 1, new_node)
-        self.rebuild_tree_widget()
-        self.select_node(new_node["uid"])
+        self.history_restoring = True
+        try:
+            self.rebuild_tree_widget()
+            self.select_node(new_node["uid"])
+        finally:
+            self.history_restoring = False
 
     def move_selected_node(self, direction):
         if self.is_current_tree_busy():
@@ -1092,9 +1259,14 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         new_index = index + direction
         if index < 0 or new_index < 0 or new_index >= len(children):
             return
+        self.record_visual_flow_history()
         children[index], children[new_index] = children[new_index], children[index]
-        self.rebuild_tree_widget()
-        self.select_node(uid)
+        self.history_restoring = True
+        try:
+            self.rebuild_tree_widget()
+            self.select_node(uid)
+        finally:
+            self.history_restoring = False
 
     def find_parent_node(self, child_uid):
         def visit(node):
@@ -1286,6 +1458,16 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         super().set_editor_enabled(enabled)
         self.property_scroll.set_panel_editor_enabled(enabled)
         self.node_param_editor.set_widgets_enabled(enabled)
+        for widget in [
+            self.canvas_node_toolbar,
+            self.node_type_combo,
+            self.add_child_button,
+            self.copy_node_button,
+            self.remove_node_button,
+            self.move_up_button,
+            self.move_down_button,
+        ]:
+            widget.setEnabled(enabled)
 
     def write_tree(self, path, data):
         with open(path, "w", encoding="utf-8") as f:

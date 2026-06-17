@@ -94,6 +94,47 @@ def test_save_tree_commits_selected_node_json(tmp_path):
     assert saved["root"]["uid"] != "用户不应该改掉 uid"
 
 
+def test_undo_redo_restores_behavior_tree_node_structure_and_properties(tmp_path):
+    tab = setup_tab(tmp_path)
+    tab.create_tree()
+    root = tab.tree_widget.topLevelItem(0)
+    tab.tree_widget.setCurrentItem(root)
+    root_uid = root.data(0, Qt.UserRole)
+    original_child_uids = [
+        child.get("uid")
+        for child in tab.tree_data["root"].get("children") or []
+    ]
+
+    tab.add_child_node()
+    child = tab.tree_widget.currentItem()
+    child_uid = child.data(0, Qt.UserRole)
+
+    tab.undo_visual_flow_edit()
+
+    assert tab.tree_data["root"]["uid"] == root_uid
+    assert [child.get("uid") for child in tab.tree_data["root"].get("children") or []] == original_child_uids
+    assert child_uid not in tab.node_by_uid
+
+    tab.redo_visual_flow_edit()
+
+    assert child_uid in tab.node_by_uid
+    assert tab.tree_widget.currentItem().data(0, Qt.UserRole) == child_uid
+
+    tab.selected_node_name_edit.setText("可撤回行为节点")
+
+    assert tab.node_by_uid[child_uid]["name"] == "可撤回行为节点"
+
+    tab.undo_visual_flow_edit()
+
+    assert tab.node_by_uid[child_uid]["name"] != "可撤回行为节点"
+    assert tab.selected_node_name_edit.text() != "可撤回行为节点"
+
+    tab.redo_visual_flow_edit()
+
+    assert tab.node_by_uid[child_uid]["name"] == "可撤回行为节点"
+    assert tab.selected_node_name_edit.text() == "可撤回行为节点"
+
+
 def test_node_property_panel_reflects_params_and_updates_json(tmp_path):
     tab = setup_tab(tmp_path)
     tab.create_tree()
@@ -552,6 +593,8 @@ def test_running_tree_disables_editor_until_stopped(tmp_path):
 
     assert not tab.save_button.isEnabled()
     assert not tab.selected_node_type_combo.isEnabled()
+    assert not tab.node_type_combo.isEnabled()
+    assert not tab.add_child_button.isEnabled()
     assert tab.stop_button.isEnabled()
 
     tab.stop_running_tree()
@@ -559,3 +602,5 @@ def test_running_tree_disables_editor_until_stopped(tmp_path):
     assert removed == [task]
     assert tab.save_button.isEnabled()
     assert tab.selected_node_type_combo.isEnabled()
+    assert tab.node_type_combo.isEnabled()
+    assert tab.add_child_button.isEnabled()

@@ -3378,5 +3378,25 @@
             <source>Stop Task</source>
             <translation>Stop Task</translation>
         </message>
+        <message>
+            <source>Info</source>
+            <translation>정보</translation>
+        </message>
+        <message>
+            <source>Visual Flow Info</source>
+            <translation>시각적 흐름 정보</translation>
+        </message>
+        <message>
+            <source>Flow Chart Info</source>
+            <translation>흐름도 정보</translation>
+        </message>
+        <message>
+            <source>Behavior Tree Info</source>
+            <translation>행동 트리 정보</translation>
+        </message>
+        <message>
+            <source>Add Node</source>
+            <translation>노드 추가</translation>
+        </message>
     </context>
 </TS>

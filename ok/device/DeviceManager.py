@@ -193,6 +193,25 @@ class DeviceManager:
             return 3
         return sorted(devices, key=sort_key)
 
+    def use_saved_windows_exe_filter(self):
+        win_config = self.windows_capture_config or {}
+        if 'use_saved_exe_filter' in win_config:
+            return bool(win_config.get('use_saved_exe_filter'))
+        return not (
+            win_config.get('title')
+            or win_config.get('hwnd_class')
+            or win_config.get('top_hwnd_class')
+        )
+
+    def get_windows_exe_filter(self):
+        win_config = self.windows_capture_config or {}
+        configured_exe = win_config.get('exe')
+        if configured_exe:
+            return configured_exe
+        if self.use_saved_windows_exe_filter():
+            return self.config.get('selected_exe')
+        return None
+
     def update_pc_device(self):
         if self.windows_capture_config is not None:
             if not self.windows_capture_config.get('exe') and not self.windows_capture_config.get('hwnd_class') and not self.windows_capture_config.get('title'):
@@ -216,15 +235,18 @@ class DeviceManager:
                         self.device_dict[imei] = pc_device
                 return None
 
+            exe_filter = self.get_windows_exe_filter()
             name, hwnd, full_path, x, y, width, height, hwnds = find_hwnd(self.windows_capture_config.get('title'),
-                                                                   self.windows_capture_config.get(
-                                                                       'exe') or self.config.get('selected_exe'), 0, 0,
+                                                                   exe_filter, 0, 0,
                                                                    player_id=-1,
                                                                    class_name=self.windows_capture_config.get(
                                                                        'hwnd_class'),
                                                                    selected_hwnd=self.config.get('selected_hwnd'),
                                                                    top_hwnd_class=self.windows_capture_config.get('top_hwnd_class'))
-            exe_list = self.windows_capture_config.get('exe') or self.config.get('selected_exe')
+            if not hwnd:
+                self.log_windows_discovery_diagnostics()
+
+            exe_list = exe_filter
             if isinstance(exe_list, str):
                 exe_list = [exe_list]
             nick = name or (exe_list[0] if exe_list else "PC")
@@ -250,6 +272,24 @@ class DeviceManager:
             if imei != 'pc':
                 self.device_dict.pop('pc', None)
             return imei
+
+    def log_windows_discovery_diagnostics(self):
+        try:
+            from ok.util.window import find_visible_window_diagnostics
+            diagnostics = find_visible_window_diagnostics(
+                title=self.windows_capture_config.get('title'),
+                class_name=self.windows_capture_config.get('hwnd_class'),
+                limit=12,
+            )
+            logger.warning(
+                "Cannot find configured PC window. "
+                f"title={self.windows_capture_config.get('title')} "
+                f"hwnd_class={self.windows_capture_config.get('hwnd_class')} "
+                f"exe_filter={self.get_windows_exe_filter()} "
+                f"candidates={diagnostics}"
+            )
+        except Exception as e:
+            logger.error("log_windows_discovery_diagnostics failed", e)
 
     def update_unity_mcp_devices(self, pc_device):
         mcp_config = (self.windows_capture_config or {}).get('unity_mcp')

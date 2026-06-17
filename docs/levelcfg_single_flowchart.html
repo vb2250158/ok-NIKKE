@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LevelCfg 自动化流程图</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --ink: #18212c;
+      --muted: #5d6c80;
+      --paper: #ffffff;
+      --line: #8b98aa;
+      --gate: #237a62;
+      --task: #2667c9;
+      --branch: #7457c9;
+      --unlock: #b46b16;
+      --scene: #c5485f;
+      --auto: #16839b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #eaf2f4 0, #f6f8fb 240px);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(1440px, calc(100vw - 36px));
+      margin: 0 auto;
+      padding: 30px 0 44px;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3vw, 42px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .chart {
+      position: relative;
+      overflow: auto;
+      border: 1px solid #d7e0ea;
+      border-radius: 8px;
+      background:
+        linear-gradient(#edf2f7 1px, transparent 1px),
+        linear-gradient(90deg, #edf2f7 1px, transparent 1px),
+        var(--paper);
+      background-size: 40px 40px;
+      box-shadow: 0 16px 36px rgba(24, 33, 44, 0.08);
+    }
+
+    .board {
+      position: relative;
+      width: 1660px;
+      height: 1080px;
+    }
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 1660px;
+      height: 1080px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .node {
+      position: absolute;
+      width: 190px;
+      min-height: 72px;
+      padding: 11px 12px 10px 17px;
+      border: 1px solid #cbd6e2;
+      border-left: 7px solid var(--task);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(24, 33, 44, 0.08);
+    }
+
+    .node h2 {
+      margin: 0 0 5px;
+      font-size: 14px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .node p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .gate { border-left-color: var(--gate); }
+    .branch { border-left-color: var(--branch); }
+    .unlock { border-left-color: var(--unlock); }
+    .scene { border-left-color: var(--scene); }
+    .auto { border-left-color: var(--auto); }
+
+    .wide { width: 230px; }
+    .small { width: 168px; min-height: 62px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      color: #35445a;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border: 1px solid #d7e0ea;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--task);
+    }
+
+    .dot.gate { background: var(--gate); }
+    .dot.branch { background: var(--branch); }
+    .dot.unlock { background: var(--unlock); }
+    .dot.scene { background: var(--scene); }
+    .dot.auto { background: var(--auto); }
+
+    .screenshots {
+      margin-top: 18px;
+      border: 1px solid #d7e0ea;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 16px 36px rgba(24, 33, 44, 0.08);
+      overflow: hidden;
+    }
+
+    .screenshots h2 {
+      margin: 0;
+      padding: 16px 18px;
+      border-bottom: 1px solid #d7e0ea;
+      background: #f1f6fa;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .shot-stage {
+      padding: 16px 18px 18px;
+      border-bottom: 1px solid #e3eaf0;
+    }
+
+    .shot-stage:last-child {
+      border-bottom: 0;
+    }
+
+    .shot-stage h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+      gap: 10px;
+    }
+
+    .shot {
+      margin: 0;
+      border: 1px solid #d7e0ea;
+      border-radius: 8px;
+      background: #fbfdff;
+      overflow: hidden;
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #edf2f7;
+    }
+
+    .shot figcaption {
+      min-height: 54px;
+      padding: 7px 8px 8px;
+      color: #334155;
+      font-size: 11px;
+      line-height: 1.28;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>LevelCfg 自动化流程图</h1>
+      <p class="sub">来源：C:\Data\CottonProject\PangHu\Assets\Game\Resources\Config\Level.csv + TaskEvent.csv；节点形态参考当前 ok/gui/visual_flow 的 flow_chart：Level Gate → Choice → Action / Subtree / Unlock / Scene。</p>
+    </header>
+
+    <div class="chart">
+      <div class="board">
+        <svg viewBox="0 0 1660 1080" aria-hidden="true">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#8b98aa"></path>
+            </marker>
+          </defs>
+
+          <path d="M225 114 C270 114 285 114 330 114" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M560 114 C610 114 620 114 670 114" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M900 114 C950 114 960 114 1010 114" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M1240 114 C1285 114 1300 114 1345 114" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+          <path d="M1440 170 C1440 225 120 215 120 278" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M310 314 C360 314 370 314 420 314" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M610 314 C660 314 670 314 720 314" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M910 314 C960 314 970 314 1020 314" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M1210 314 C1260 314 1270 314 1320 314" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+          <path d="M1415 370 C1415 425 120 415 120 478" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M310 514 C360 514 370 514 420 514" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M610 514 C660 514 670 514 720 514" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M910 514 C960 514 970 514 1020 514" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M1210 514 C1260 514 1270 514 1320 514" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+          <path d="M1415 570 C1415 626 120 616 120 678" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M310 714 C360 714 370 714 420 714" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M610 714 C660 714 670 714 720 714" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M910 714 C960 714 970 714 1020 714" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M1210 714 C1260 714 1270 714 1320 714" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+          <path d="M1415 770 C1415 828 120 818 120 878" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M310 914 C360 914 370 914 420 914" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M610 914 C660 914 670 914 720 914" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <path d="M910 914 C960 914 970 914 1020 914" fill="none" stroke="#8b98aa" stroke-width="2.4" marker-end="url(#arrow)"/>
+        </svg>
+
+        <div class="node auto wide" style="left:35px; top:78px">
+          <h2>启动与黑盒准备</h2>
+          <p>关闭公告、开始游戏、跳过剧情；进入截图识别循环。</p>
+        </div>
+        <div class="node gate wide" style="left:330px; top:78px">
+          <h2>Level 1 基础引导</h2>
+          <p>仓库、农田、种植小麦、收割小麦。</p>
+        </div>
+        <div class="node branch wide" style="left:670px; top:78px">
+          <h2>LevelUpBehavior</h2>
+          <p>升级时解析 StartTaskEvent / SetUnlock / ScenePerformance。</p>
+        </div>
+        <div class="node" style="left:1010px; top:78px">
+          <h2>任务节点执行</h2>
+          <p>按 visual_flow 节点映射为 action / condition / subtree。</p>
+        </div>
+        <div class="node auto" style="left:1345px; top:78px">
+          <h2>报告与重试</h2>
+          <p>截图、坐标、Console、失败诊断。</p>
+        </div>
+
+        <div class="node gate" style="left:120px; top:278px">
+          <h2>Level 2</h2>
+          <p>SetUnlock: 左上信息、任务列表。</p>
+        </div>
+        <div class="node" style="left:420px; top:278px">
+          <h2>修复磨坊</h2>
+          <p>EGuide_Mill_1 · Build</p>
+        </div>
+        <div class="node auto" style="left:720px; top:278px">
+          <h2>制作面粉</h2>
+          <p>CompletionBehavior → EProduction_Flour_1</p>
+        </div>
+        <div class="node gate" style="left:1020px; top:278px">
+          <h2>Level 3</h2>
+          <p>触发驿站线。</p>
+        </div>
+        <div class="node" style="left:1320px; top:278px">
+          <h2>修复驿站</h2>
+          <p>解锁订单、公告；开启订单任务。</p>
+        </div>
+
+        <div class="node gate" style="left:120px; top:478px">
+          <h2>Level 4</h2>
+          <p>Guide_FeedMillAndFishingGround 演出。</p>
+        </div>
+        <div class="node" style="left:420px; top:478px">
+          <h2>修复饲料厂</h2>
+          <p>Build → EProduction_FishFeed_1</p>
+        </div>
+        <div class="node" style="left:720px; top:478px">
+          <h2>修复渔场</h2>
+          <p>Build → 鱼生产 + 农田 2</p>
+        </div>
+        <div class="node" style="left:1020px; top:478px">
+          <h2>修复镇公所</h2>
+          <p>Build · Tutorial_TownHall</p>
+        </div>
+        <div class="node gate" style="left:1320px; top:478px">
+          <h2>Level 5</h2>
+          <p>榨取工坊、冒险营地。</p>
+        </div>
+
+        <div class="node" style="left:120px; top:678px">
+          <h2>修复榨取工坊</h2>
+          <p>EGuide_Extract_1 · Build</p>
+        </div>
+        <div class="node" style="left:420px; top:678px">
+          <h2>修复冒险营地</h2>
+          <p>Build → EGuide_AdventureFlag_2</p>
+        </div>
+        <div class="node gate" style="left:720px; top:678px">
+          <h2>Level 6</h2>
+          <p>豆腐、开地、心愿栏前置。</p>
+        </div>
+        <div class="node" style="left:1020px; top:678px">
+          <h2>生产豆腐</h2>
+          <p>Production · 打开建筑并拖配方。</p>
+        </div>
+        <div class="node" style="left:1320px; top:678px">
+          <h2>开拓地块/心愿栏</h2>
+          <p>CleanObstacle + ClickUnit → EGuide_WishBar</p>
+        </div>
+
+        <div class="node gate" style="left:120px; top:878px">
+          <h2>Level 7-8</h2>
+          <p>恶势力、猫猫登岛、许愿池、制糖线。</p>
+        </div>
+        <div class="node" style="left:420px; top:878px">
+          <h2>事件与建筑分支</h2>
+          <p>ClickUnit / Build / CleanObstacle 多分支。</p>
+        </div>
+        <div class="node gate" style="left:720px; top:878px">
+          <h2>Level 9-10</h2>
+          <p>饼干、学社、体育馆、冷饮店。</p>
+        </div>
+        <div class="node auto wide" style="left:1020px; top:878px">
+          <h2>自动化流程图落点</h2>
+          <p>生成 flow_chart nodes + edges；节点保存 position、params、enabled，视图只负责展示与编辑。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i class="dot gate"></i>等级门槛</span>
+      <span><i class="dot"></i>任务动作</span>
+      <span><i class="dot branch"></i>LevelUpBehavior 分流</span>
+      <span><i class="dot unlock"></i>解锁</span>
+      <span><i class="dot scene"></i>场景演出</span>
+      <span><i class="dot auto"></i>自动化流程图能力</span>
+    </div>
+
+    <section class="screenshots">
+      <h2>截图证据带</h2>
+      <div id="shotStages"></div>
+    </section>
+  </main>
+
+  <script>
+    const imageBase = "ok_template_screenshots/ok_templates/";
+    const shotStages = [
+      {
+        title: "启动、公告、剧情跳过",
+        shots: [
+          ["3.png", "主界面_开始游戏"],
+          ["1.png", "关闭公告"],
+          ["8.png", "跳过剧情"],
+          ["17.png", "跳过剧情_确定/取消"],
+          ["19.png", "跳过剧情_未勾选不再显示"],
+          ["20.png", "跳过剧情_确认本次登录不再显示"]
+        ]
+      },
+      {
+        title: "Level 1-2：仓库、农田、升级",
+        shots: [
+          ["27.png", "仓库_移除废墟"],
+          ["28.png", "仓库_移除废墟完成"],
+          ["30.png", "农田_点击"],
+          ["31.png", "农田_拖小麦到空农田"],
+          ["35.png", "仓库_点击修复废墟"],
+          ["36.png", "仓库_点击修复废墟2"],
+          ["37.png", "仓库_修复完成"],
+          ["40.png", "农田_点击成熟小麦"],
+          ["41.png", "农田_拖镰刀收割"],
+          ["42.png", "确定升至2级"]
+        ]
+      },
+      {
+        title: "Level 2-3：磨坊、烘焙店、面粉面包",
+        shots: [
+          ["45.png", "磨坊_修复"],
+          ["46.png", "磨坊_修复跳转"],
+          ["57.png", "关闭玩法说明"],
+          ["58.png", "拖拽面粉到磨坊栏位"],
+          ["66.png", "蒙布朗加入"],
+          ["72.png", "制作面包任务完成"],
+          ["73.png", "领取制作面包任务奖励"]
+        ]
+      },
+      {
+        title: "主线后续：加速、晚会、起名、礼物、休息、订单、镇工所",
+        shots: [
+          ["77.png", "点击正在建造建筑/点击加速"],
+          ["78.png", "确定加速建造建筑"],
+          ["80.png", "篝火晚会_举办晚会"],
+          ["81.png", "点击输入名字"],
+          ["82.png", "已经输入名字/确定名字"],
+          ["83.png", "礼物_赠送礼物"],
+          ["84.png", "礼物_选择礼物"],
+          ["85.png", "礼物_确定赠送"],
+          ["86.png", "礼物_退出动物界面"],
+          ["87.png", "休息_休息到明天"],
+          ["88.png", "休息_确定/取消"],
+          ["89.png", "订单_交付/详情/可交付"],
+          ["93.png", "镇工所_添加动物"],
+          ["94.png", "镇工所_点击添加动物"],
+          ["95.png", "镇工所_选择/人数/保存"]
+        ]
+      },
+      {
+        title: "日常与活动：指南、成就、冒险、建造、许愿、商店、仓库",
+        shots: [
+          ["92.png", "菜单_打开菜单"],
+          ["96.png", "小岛指南_领奖/切页"],
+          ["97.png", "成就_选择/分类"],
+          ["98.png", "成就_领取奖励"],
+          ["101.png", "菜单_打开成就"],
+          ["102.png", "篝火晚会_打开"],
+          ["103.png", "冒险_奖励/日常/图鉴/开始"],
+          ["104.png", "冒险_返回小岛"],
+          ["105.png", "建造_选择建筑/切换便签"],
+          ["106.png", "建造_确认建造"],
+          ["108.png", "心愿栏_心愿跳转"],
+          ["110.png", "码头_全部放置"],
+          ["111.png", "海岛绮遇_入口集合"],
+          ["112.png", "海岛绮遇_购买等级/增减"],
+          ["113.png", "海岛绮遇_购买诺约"],
+          ["115.png", "海岛绮遇_奖励/经验/任务"],
+          ["117.png", "许愿_卡池/详情/记录/抽取"],
+          ["118.png", "商店_切换/购买月卡"],
+          ["119.png", "商店_选择商品"],
+          ["120.png", "商店_确认购买"],
+          ["122.png", "商店_购买成功"],
+          ["123.png", "动物图鉴_选择动物"],
+          ["124.png", "动物图鉴_切页/升级"],
+          ["125.png", "动物图鉴_加材料/确认/退出"],
+          ["128.png", "仓库_选择出售/升级/切页"],
+          ["129.png", "仓库_出售产品"],
+          ["130.png", "仓库_确认出售/增减数量"],
+          ["131.png", "仓库_确认升级仓库"]
+        ]
+      },
+      {
+        title: "社交、运动会、博物馆、钓鱼",
+        shots: [
+          ["132.png", "活动_切换/跳转页面"],
+          ["133.png", "活动_签到"],
+          ["134.png", "活动_领奖/任务跳转"],
+          ["135.png", "活动_跳转到冒险"],
+          ["136.png", "小岛学社_升级建筑"],
+          ["137.png", "小岛学社_升级生产效率"],
+          ["138.png", "小岛指南_岛建日志跳转"],
+          ["139.png", "小岛指南_阶段小结/领奖"],
+          ["141.png", "好友_切换页面"],
+          ["142.png", "好友_申请/输入/搜索/刷新"],
+          ["143.png", "运动会_荣誉大厅/切换/挂机奖励"],
+          ["145.png", "运动会_荣誉大厅切页/领奖"],
+          ["146.png", "运动会_领取进度奖励"],
+          ["147.png", "运动会_添加动物/开始/刷新"],
+          ["148.png", "运动会_保存/选择/上限"],
+          ["150.png", "运动会_跑步/速率/跳过"],
+          ["151.png", "运动会_继续结算"],
+          ["152.png", "运动会_点击继续"],
+          ["156.png", "生产积分_领取进度奖励"],
+          ["157.png", "博物馆_切换页面"],
+          ["158.png", "博物馆_选择化石"],
+          ["159.png", "图鉴奖励"],
+          ["161.png", "钓鱼_大师/切页/图鉴"],
+          ["162.png", "钓鱼_主界面切页/钓鱼按钮"],
+          ["165.png", "钓鱼_图鉴奖励"],
+          ["166.png", "钓鱼_仓库切换"],
+          ["167.png", "钓鱼_挑战"],
+          ["168.png", "钓鱼_道具/升级/切换组件"],
+          ["169.png", "钓鱼_购买船只"],
+          ["170.png", "钓鱼_解锁动物协助栏位"],
+          ["171.png", "钓鱼_购买/装备道具"]
+        ]
+      }
+    ];
+
+    const root = document.getElementById("shotStages");
+    root.innerHTML = shotStages.map(stage => `
+      <section class="shot-stage">
+        <h3>${stage.title}</h3>
+        <div class="shot-grid">
+          ${stage.shots.map(([file, label]) => `
+            <figure class="shot">
+              <img src="${imageBase + file}" alt="${label}" loading="lazy">
+              <figcaption>${file}<br>${label}</figcaption>
+            </figure>
+          `).join("")}
+        </div>
+      </section>
+    `).join("");
+  </script>
+</body>
+</html>
