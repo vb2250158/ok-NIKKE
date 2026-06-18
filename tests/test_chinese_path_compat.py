@@ -21,14 +21,14 @@ def test_cv_image_io_supports_chinese_paths(tmp_path):
     assert loaded[0, 0].tolist() == [10, 120, 240]
 
 
-def test_panghu_entry_allows_non_ascii_path():
-    import main_panghu_gui
+def test_nikke_entry_allows_non_ascii_path():
+    import run_nikke_behavior_tree
 
-    assert main_panghu_gui.config["allow_non_ascii_path"] is True
+    assert run_nikke_behavior_tree.config["allow_non_ascii_path"] is True
 
 
-def test_panghu_entry_forces_dark_theme_config(tmp_path, monkeypatch):
-    import main_panghu_gui
+def test_nikke_entry_forces_dark_theme_config(tmp_path, monkeypatch):
+    import run_nikke_gui
 
     ui_config = tmp_path / "configs" / "ui_config.json"
     ui_config.parent.mkdir()
@@ -36,9 +36,9 @@ def test_panghu_entry_forces_dark_theme_config(tmp_path, monkeypatch):
         json.dumps({"QFluentWidgets": {"ThemeMode": "Light"}}, ensure_ascii=False),
         encoding="utf-8",
     )
-    monkeypatch.setattr(main_panghu_gui, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(run_nikke_gui, "REPO_ROOT", tmp_path)
 
-    main_panghu_gui._force_panghu_dark_theme()
+    run_nikke_gui._force_nikke_dark_theme()
 
     data = json.loads(ui_config.read_text(encoding="utf-8"))
     assert data["QFluentWidgets"]["ThemeMode"] == "Dark"

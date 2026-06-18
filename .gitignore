@@ -7,6 +7,7 @@ configs/
 configs_panghu_gui/
 configs_panghu_headless/
 configs_bd2_headless/
+configs_nikke/
 assets/
 ok_tasks/trees/*
 !ok_tasks/trees/bd2_*.json
@@ -32,6 +33,7 @@ showcase_genshin/config/
 logs/
 **/logs/
 reports/
+recordings/
 screenshots/
 click_screenshots/
 ok_templates/*
