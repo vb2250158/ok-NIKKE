@@ -12,10 +12,10 @@ from PySide6.QtWidgets import (
     QSplitter,
     QWidget,
 )
-from qfluentwidgets import BodyLabel, FluentIcon, MessageBox, PushButton
+from qfluentwidgets import BodyLabel, FluentIcon, MessageBox, ToolButton
 
 from ok import og
-from ok.feature.VisualRuleTemplate import template_names_with_visual_rules
+from ok.feature.TemplateRef import template_choice_refs_from_names, visual_rule_template_names_from_samples
 from ok.gui.Communicate import communicate
 from ok.gui.visual_flow.flow_chart_view import FlowChartView
 from ok.gui.visual_flow.flow_data import FlowChartFlowData
@@ -43,7 +43,8 @@ logger = Logger.get_logger(__name__)
 
 
 class FlowChartTab(VisualFlowEditorTab):
-    def __init__(self):
+    def __init__(self, embedded=False):
+        self.embedded = embedded
         super().__init__()
         self.flow_data = None
         self.selected_uid = None
@@ -57,7 +58,10 @@ class FlowChartTab(VisualFlowEditorTab):
         self.init_status_labels()
         self.init_content()
         self.connect_signals()
-        self.reload_file_list()
+        if self.embedded:
+            self.configure_embedded_mode()
+        else:
+            self.reload_file_list()
 
     def init_status_labels(self):
         self.error_label = BodyLabel("")
@@ -107,8 +111,23 @@ class FlowChartTab(VisualFlowEditorTab):
         self.add_widget(self.splitter, 1)
         QTimer.singleShot(0, self.position_canvas_node_toolbar)
 
+    def configure_embedded_mode(self):
+        self.file_list.hide()
+        for widget in [
+            self.new_button,
+            self.copy_button,
+            self.delete_button,
+            self.save_button,
+            self.refresh_button,
+            self.run_button,
+            self.stop_button,
+            self.info_button,
+        ]:
+            widget.hide()
+        self.splitter.setSizes([0, 780, 360])
+
     def init_canvas_node_toolbar(self):
-        self.canvas_node_toolbar = QWidget(self.graph_view.viewport())
+        self.canvas_node_toolbar = QWidget(self.graph_view)
         self.canvas_node_toolbar.setObjectName("flowChartCanvasNodeToolbar")
         self.canvas_node_toolbar.setStyleSheet("""
             QWidget#flowChartCanvasNodeToolbar {
@@ -121,10 +140,10 @@ class FlowChartTab(VisualFlowEditorTab):
         toolbar_layout.setContentsMargins(6, 6, 6, 6)
         toolbar_layout.setSpacing(6)
         self.new_node_type_combo = NodeTypeDropdown(vf_tr, **flow_chart_node_type_specs())
-        self.new_node_type_combo.setFixedWidth(190)
-        self.add_node_button = PushButton(FluentIcon.ADD, vf_tr("Add Node"))
-        self.copy_node_button = PushButton(FluentIcon.COPY, vf_tr("Copy Node"))
-        self.remove_node_button = PushButton(FluentIcon.REMOVE, vf_tr("Remove Node"))
+        self.new_node_type_combo.setFixedWidth(150)
+        self.add_node_button = self.create_canvas_tool_button(FluentIcon.ADD, vf_tr("Add Node"))
+        self.copy_node_button = self.create_canvas_tool_button(FluentIcon.COPY, vf_tr("Copy Node"))
+        self.remove_node_button = self.create_canvas_tool_button(FluentIcon.REMOVE, vf_tr("Remove Node"))
         for widget in [
             self.new_node_type_combo,
             self.add_node_button,
@@ -135,6 +154,14 @@ class FlowChartTab(VisualFlowEditorTab):
         self.canvas_node_toolbar.adjustSize()
         self.canvas_node_toolbar.raise_()
         self.graph_view.viewport().installEventFilter(self)
+        self.graph_view.horizontalScrollBar().valueChanged.connect(self.position_canvas_node_toolbar)
+        self.graph_view.verticalScrollBar().valueChanged.connect(self.position_canvas_node_toolbar)
+
+    def create_canvas_tool_button(self, icon, tooltip):
+        button = ToolButton(icon, self.canvas_node_toolbar)
+        button.setFixedSize(32, 32)
+        button.setToolTip(tooltip)
+        return button
 
     def eventFilter(self, watched, event):
         if (
@@ -150,9 +177,13 @@ class FlowChartTab(VisualFlowEditorTab):
             return
         self.canvas_node_toolbar.adjustSize()
         margin = 12
-        viewport_size = self.graph_view.viewport().size()
-        x = max(margin, viewport_size.width() - self.canvas_node_toolbar.width() - margin)
-        self.canvas_node_toolbar.move(x, margin)
+        viewport_rect = self.graph_view.viewport().geometry()
+        x = max(
+            viewport_rect.left() + margin,
+            viewport_rect.right() - self.canvas_node_toolbar.width() - margin + 1,
+        )
+        y = viewport_rect.top() + margin
+        self.canvas_node_toolbar.move(x, y)
         self.canvas_node_toolbar.raise_()
 
     def connect_signals(self):
@@ -211,12 +242,13 @@ class FlowChartTab(VisualFlowEditorTab):
 
     def template_choices(self):
         names = set()
+        rule_names = set()
         feature_set = getattr(getattr(og, "executor", None), "feature_set", None)
         if feature_set is not None:
+            names.update(getattr(feature_set, "feature_dict", {}).keys())
+            rule_names.update(getattr(feature_set, "visual_rule_dict", {}).keys())
             if hasattr(feature_set, "template_names"):
                 names.update(feature_set.template_names())
-            else:
-                names.update(getattr(feature_set, "feature_dict", {}).keys())
         try:
             from ok.gui.tasks.TemplateTab import load_coco
             coco_names = {
@@ -224,12 +256,15 @@ class FlowChartTab(VisualFlowEditorTab):
                 for category in load_coco().get("categories", [])
                 if category.get("name")
             }
-            names.update(template_names_with_visual_rules(coco_names))
+            names.update(coco_names)
+            rule_names.update(visual_rule_template_names_from_samples(coco_names))
         except Exception as exc:
             logger.error(f"Failed to load flow chart template choices: {exc}")
         for coco_path in self.template_coco_paths():
-            names.update(self.template_names_from_coco(coco_path))
-        return sorted(names)
+            coco_names = self.template_names_from_coco(coco_path)
+            names.update(coco_names)
+            rule_names.update(visual_rule_template_names_from_samples(coco_names))
+        return template_choice_refs_from_names(names, rule_names)
 
     def template_names_from_coco(self, coco_path):
         if not coco_path:
@@ -248,7 +283,7 @@ class FlowChartTab(VisualFlowEditorTab):
             for category in data.get("categories", [])
             if category.get("name")
         ]
-        return template_names_with_visual_rules(category_names)
+        return category_names
 
     def template_coco_paths(self):
         paths = []
@@ -294,6 +329,8 @@ class FlowChartTab(VisualFlowEditorTab):
         self.property_panel.set_template_preview(pixmap, template_names)
 
     def reload_file_list(self):
+        if getattr(self, "embedded", False):
+            return
         selected = self.flow_data.path if self.flow_data else None
         self.file_list.blockSignals(True)
         self.file_list.clear()

@@ -31,7 +31,7 @@ from ok.util.handler import Handler, ExitEvent
 from ok.util.logger import config_logger, Logger
 from ok.util.process import check_mutex, get_first_gpu_free_memory_mib, parse_arguments_to_map, \
     WINDOWS_START_METHOD_START
-from ok.util.file import get_path_relative_to_exe, install_path_isascii
+from ok.util.file import get_path_relative_to_exe, install_path_isascii, resolve_workspace_path
 from ok.util.window import windows_graphics_available
 from ok.device.interaction import DoNothingInteraction, BaseInteraction, BrowserInteraction, PostMessageInteraction, \
     GenshinInteraction, ForegroundPostMessageInteraction, PyDirectInteraction
@@ -453,6 +453,11 @@ class OK:
             return str(working_directory_config.get("default") or "").strip()
         return working_directory
 
+    def _resolve_configured_workspace_path(self, path):
+        if not path:
+            return path
+        return resolve_workspace_path(path, self.config)
+
     @property
     def app(self):
         if self._app is None:
@@ -667,6 +672,7 @@ class OK:
         template_matching = self.config.get('template_matching')
         if template_matching is not None:
             coco_feature_json = self.config.get('template_matching').get('coco_feature_json')
+            coco_feature_json = self._resolve_configured_workspace_path(coco_feature_json)
             self.feature_set = FeatureSet(self.debug, coco_feature_json,
                                           default_horizontal_variance=template_matching.get(
                                               'default_horizontal_variance', 0.002),

@@ -52,18 +52,18 @@ class VideoTemplateOcrProcessor:
         processed = []
         for index, spec in enumerate(specs):
             if progress:
-                progress(index, len(specs), f"OCR {index + 1}/{len(specs)} 读取画面")
+                progress(index, len(specs), f"图像识别加工 {index + 1}/{len(specs)} 读取画面")
             frame = self._read_frame_at(spec["time"])
             if frame is None:
                 if progress:
-                    progress(index + 1, len(specs), f"OCR {index + 1}/{len(specs)} 跳过：无法读取画面")
+                    progress(index + 1, len(specs), f"图像识别加工 {index + 1}/{len(specs)} 跳过：无法读取画面")
                 continue
             frame_id = unique_frame_id(spec["id"], by_id)
             image_file = self._write_keyframe(frame_id, frame)
             target_height = video_template_ocr_target_height()
             if progress:
                 resolution = "原始分辨率" if target_height <= 0 else f"{target_height}p"
-                progress(index, len(specs), f"OCR {index + 1}/{len(specs)} 识别文字 {resolution}")
+                progress(index, len(specs), f"图像识别加工 {index + 1}/{len(specs)} 文字识别 {resolution}")
             ocr_boxes = run_ocr(frame, target_height=target_height)
             enriched_boxes = enrich_ocr_boxes(
                 ocr_boxes,
@@ -98,10 +98,10 @@ class VideoTemplateOcrProcessor:
                 progress(
                     index + 1,
                     len(specs),
-                    f"OCR {index + 1}/{len(specs)} 完成：文字 {len(enriched_boxes)}，候选 {len(candidate_boxes)}",
+                    f"图像识别加工 {index + 1}/{len(specs)} 完成：文字识别框 {len(enriched_boxes)}，OpenCV ROI 候选 {len(candidate_boxes)}",
                 )
         if progress:
-            progress(len(specs), len(specs), "OCR 完成")
+            progress(len(specs), len(specs), "图像识别加工完成")
         self.package.save_ocr_frames(frames)
         return processed
 

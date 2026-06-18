@@ -16,7 +16,11 @@ from PIL.PngImagePlugin import PngInfo
 
 from ok.feature.Box import Box, sort_boxes
 from ok.feature.Feature import Feature
-from ok.feature.VisualRuleTemplate import build_visual_rule_templates
+from ok.feature.VisualRuleTemplate import (
+    MIN_VISUAL_RULE_SAMPLES,
+    build_visual_rule_templates,
+    visual_rule_name_for_template,
+)
 from ok.gui.Communicate import communicate
 from ok.util.file import get_path_relative_to_exe
 from ok.util.logger import Logger
@@ -84,6 +88,7 @@ class FeatureSet:
         self.vcenter_features = vcenter_features if vcenter_features is not None else []
         self._processed_images = set()
         self._visual_rule_source_fingerprint = None
+        self._possible_visual_rule_names = None
 
         logger.debug(f'Loading features from {self.coco_json}')
 
@@ -95,6 +100,21 @@ class FeatureSet:
         self.default_horizontal_variance = default_horizontal_variance
         self.default_vertical_variance = default_vertical_variance
         self.lock = threading.Lock()
+
+    def set_coco_json(self, coco_json: str) -> bool:
+        resolved_coco_json = get_path_relative_to_exe(coco_json)
+        if os.path.abspath(resolved_coco_json) == os.path.abspath(self.coco_json):
+            return False
+        with self.lock:
+            self.coco_json = resolved_coco_json
+            self.feature_dict = {}
+            self.box_dict = {}
+            self.visual_rule_dict = {}
+            self._processed_images = set()
+            self._visual_rule_source_fingerprint = None
+            self._possible_visual_rule_names = None
+            self.load_success = os.path.exists(self.coco_json)
+        return True
 
     def feature_exists(self, feature_name: str) -> bool:
         self.ensure_feature(feature_name)
@@ -115,6 +135,7 @@ class FeatureSet:
                 self.visual_rule_dict = {}
                 self._processed_images = set()
                 self._visual_rule_source_fingerprint = None
+                self._possible_visual_rule_names = None
                 self.load_success = os.path.exists(self.coco_json)
         return self.load_success
 
@@ -143,6 +164,7 @@ class FeatureSet:
             self.visual_rule_dict = {}
             self._processed_images = set()
             self._visual_rule_source_fingerprint = None
+            self._possible_visual_rule_names = None
         features, boxes, compressed, self.load_success, image_keys = read_from_json(self.coco_json, self.width,
                                                                                    self.height,
                                                                                    self.hcenter_features,
@@ -225,6 +247,30 @@ class FeatureSet:
             )
         return names
 
+    def possible_visual_rule_names(self):
+        if self._possible_visual_rule_names is None:
+            group_counts = {}
+            for template_name in self._raw_template_names_from_coco_sources():
+                rule_name = visual_rule_name_for_template(template_name)
+                if rule_name:
+                    group_counts[rule_name] = group_counts.get(rule_name, 0) + 1
+            self._possible_visual_rule_names = {
+                rule_name
+                for rule_name, count in group_counts.items()
+                if count >= MIN_VISUAL_RULE_SAMPLES
+            }
+        return set(self._possible_visual_rule_names)
+
+    def visual_rules_loaded(self):
+        self._refresh_if_visual_rule_sources_changed()
+        return self._visual_rule_source_fingerprint is not None
+
+    def ensure_visual_rules(self):
+        self._refresh_if_visual_rule_sources_changed()
+        if self._visual_rule_source_fingerprint is None:
+            self.process_data()
+        return self.visual_rule_dict
+
     def ensure_feature(self, feature_name):
         self._refresh_if_visual_rule_sources_changed()
         if feature_name is None or feature_name in self.feature_dict or feature_name in self.visual_rule_dict:
@@ -232,7 +278,11 @@ class FeatureSet:
         with self.lock:
             if feature_name not in self.feature_dict and feature_name not in self.visual_rule_dict:
                 self.process_data(feature_name)
-            if feature_name not in self.feature_dict and feature_name not in self.visual_rule_dict:
+            if (
+                feature_name not in self.feature_dict
+                and feature_name not in self.visual_rule_dict
+                and self._visual_rule_source_fingerprint is None
+            ):
                 self.process_data()
 
     def _refresh_if_visual_rule_sources_changed(self):

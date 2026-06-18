@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
     QTreeWidgetItem,
     QWidget,
 )
-from qfluentwidgets import BodyLabel, FluentIcon, MessageBox, PushButton
+from qfluentwidgets import BodyLabel, FluentIcon, MessageBox, ToolButton
 
 from ok import og
 from ok.gui.Communicate import communicate
@@ -34,7 +34,7 @@ from ok.gui.visual_flow.visual_flow_property_panel import localize_choice_items
 from ok.gui.visual_flow.visual_flow_property_panel import vf_tr
 from ok.gui.visual_flow.visual_flow_property_panel import VisualFlowInfoDialog
 from ok.gui.visual_flow.visual_flow_property_panel import VisualFlowPropertyPanel
-from ok.feature.VisualRuleTemplate import template_names_with_visual_rules
+from ok.feature.TemplateRef import template_choice_refs_from_names, visual_rule_template_names_from_samples
 from ok.task.behavior_tree import (
     VISIBLE_IN_TASK_LIST_KEY,
     behavior_tree_node_type_spec,
@@ -560,7 +560,7 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         self.reload_templates()
 
     def init_canvas_node_toolbar(self):
-        self.canvas_node_toolbar = QWidget(self.graph_view.viewport())
+        self.canvas_node_toolbar = QWidget(self.graph_view)
         self.canvas_node_toolbar.setObjectName("behaviorTreeCanvasNodeToolbar")
         self.canvas_node_toolbar.setStyleSheet("""
             QWidget#behaviorTreeCanvasNodeToolbar {
@@ -573,12 +573,12 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         toolbar_layout.setContentsMargins(6, 6, 6, 6)
         toolbar_layout.setSpacing(6)
         self.node_type_combo = NodeTypeDropdown(vf_tr)
-        self.node_type_combo.setFixedWidth(190)
-        self.add_child_button = PushButton(FluentIcon.ADD, vf_tr("Add Child"))
-        self.copy_node_button = PushButton(FluentIcon.COPY, vf_tr("Copy Node"))
-        self.remove_node_button = PushButton(FluentIcon.REMOVE, vf_tr("Remove Node"))
-        self.move_up_button = PushButton(FluentIcon.UP, vf_tr("Move Up"))
-        self.move_down_button = PushButton(FluentIcon.DOWN, vf_tr("Move Down"))
+        self.node_type_combo.setFixedWidth(150)
+        self.add_child_button = self.create_canvas_tool_button(FluentIcon.ADD, vf_tr("Add Child"))
+        self.copy_node_button = self.create_canvas_tool_button(FluentIcon.COPY, vf_tr("Copy Node"))
+        self.remove_node_button = self.create_canvas_tool_button(FluentIcon.REMOVE, vf_tr("Remove Node"))
+        self.move_up_button = self.create_canvas_tool_button(FluentIcon.UP, vf_tr("Move Up"))
+        self.move_down_button = self.create_canvas_tool_button(FluentIcon.DOWN, vf_tr("Move Down"))
         self.node_buttons = [
             self.add_child_button,
             self.copy_node_button,
@@ -594,6 +594,14 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         self.canvas_node_toolbar.adjustSize()
         self.canvas_node_toolbar.raise_()
         self.graph_view.viewport().installEventFilter(self)
+        self.graph_view.horizontalScrollBar().valueChanged.connect(self.position_canvas_node_toolbar)
+        self.graph_view.verticalScrollBar().valueChanged.connect(self.position_canvas_node_toolbar)
+
+    def create_canvas_tool_button(self, icon, tooltip):
+        button = ToolButton(icon, self.canvas_node_toolbar)
+        button.setFixedSize(32, 32)
+        button.setToolTip(tooltip)
+        return button
 
     def eventFilter(self, watched, event):
         if (
@@ -609,9 +617,13 @@ class BehaviorTreeTab(VisualFlowEditorTab):
             return
         self.canvas_node_toolbar.adjustSize()
         margin = 12
-        viewport_size = self.graph_view.viewport().size()
-        x = max(margin, viewport_size.width() - self.canvas_node_toolbar.width() - margin)
-        self.canvas_node_toolbar.move(x, margin)
+        viewport_rect = self.graph_view.viewport().geometry()
+        x = max(
+            viewport_rect.left() + margin,
+            viewport_rect.right() - self.canvas_node_toolbar.width() - margin + 1,
+        )
+        y = viewport_rect.top() + margin
+        self.canvas_node_toolbar.move(x, y)
         self.canvas_node_toolbar.raise_()
 
     def tree_folder(self):
@@ -660,20 +672,22 @@ class BehaviorTreeTab(VisualFlowEditorTab):
         try:
             from ok.gui.tasks.TemplateTab import load_coco
             names = set()
+            rule_names = set()
             feature_set = getattr(og.executor, "feature_set", None)
             if feature_set is not None:
+                names.update(getattr(feature_set, "feature_dict", {}).keys())
+                rule_names.update(getattr(feature_set, "visual_rule_dict", {}).keys())
                 if hasattr(feature_set, "template_names"):
                     names.update(feature_set.template_names())
-                else:
-                    names.update(getattr(feature_set, "feature_dict", {}).keys())
             coco = load_coco()
             coco_names = {
                 category.get("name")
                 for category in coco.get("categories", [])
                 if category.get("name")
             }
-            names.update(template_names_with_visual_rules(coco_names))
-            self.property_scroll.set_template_choices(sorted(names))
+            names.update(coco_names)
+            rule_names.update(visual_rule_template_names_from_samples(coco_names))
+            self.property_scroll.set_template_choices(template_choice_refs_from_names(names, rule_names))
         except Exception as e:
             logger.error(f"Failed to load behavior tree template list: {e}")
 

@@ -46,3 +46,26 @@ def test_workspace_path_candidates_prefers_configured_workspace(tmp_path, monkey
         str(cwd / "ok_templates" / "coco_annotations.json"),
         str(project_root / "ok_templates" / "coco_annotations.json"),
     ]
+
+
+def test_ok_resolves_template_matching_path_from_workspace(tmp_path, monkeypatch):
+    project_root = tmp_path / "repo"
+    workspace = project_root / "panghu"
+    root_coco = project_root / "ok_templates" / "coco_annotations.json"
+    workspace_coco = workspace / "ok_templates" / "coco_annotations.json"
+    root_coco.parent.mkdir(parents=True)
+    workspace_coco.parent.mkdir(parents=True)
+    root_coco.write_text("{}", encoding="utf-8")
+    workspace_coco.write_text("{}", encoding="utf-8")
+    monkeypatch.chdir(workspace)
+
+    ok = OK.__new__(OK)
+    ok.config = {
+        "project_root": str(project_root),
+        "resolved_working_directory": str(workspace),
+    }
+
+    assert (
+        ok._resolve_configured_workspace_path("ok_templates/coco_annotations.json")
+        == str(workspace_coco)
+    )

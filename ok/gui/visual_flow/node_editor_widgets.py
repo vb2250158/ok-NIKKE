@@ -17,6 +17,11 @@ from PySide6.QtWidgets import (
 )
 from qfluentwidgets import FluentIcon, PushButton
 
+from ok.gui.widget.TemplateChoice import (
+    populate_template_combo,
+    set_template_combo_current_value,
+    template_value_from_combo_choice,
+)
 from ok.gui.widget.ComboBoxUtil import make_combo_searchable
 from ok.task.behavior_tree import BehaviorTreeNodeTypeSpec, behavior_tree_node_type_specs
 from ok.task.visual_flow_types import FLOW_TYPE_BEHAVIOR_TREE, FLOW_TYPE_FLOW_CHART
@@ -51,13 +56,10 @@ class TemplateListEditor(QWidget):
         row_layout.setContentsMargins(0, 0, 0, 0)
         row_layout.setSpacing(6)
         combo = QComboBox()
+        combo.setProperty("visual_value_type", "template")
         make_combo_searchable(combo)
-        combo.addItems(self.choices)
-        if value and combo.findText(str(value)) < 0:
-            combo.addItem(str(value))
-        index = combo.findText(str(value)) if value else -1
-        if index >= 0:
-            combo.setCurrentIndex(index)
+        populate_template_combo(combo, self.choices, "规则模板：由同名前缀的下划线样本自动合成")
+        set_template_combo_current_value(combo, value)
         remove_button = PushButton(FluentIcon.REMOVE, self.remove_text)
         remove_button.clicked.connect(lambda: self.remove_row(row))
         combo.currentTextChanged.connect(self.changed_callback)
@@ -79,7 +81,12 @@ class TemplateListEditor(QWidget):
         self.changed_callback()
 
     def values(self):
-        return [combo.currentText() for _, combo in self.rows if combo.currentText()]
+        return [
+            value
+            for _, combo in self.rows
+            for value in [template_value_from_combo_choice(combo)]
+            if value
+        ]
 
 
 class NodeTypeDropdown(QWidget):
@@ -225,22 +232,27 @@ def create_visual_node_param_widget(
     if value_type in {"choice", "template", "screen", FLOW_TYPE_BEHAVIOR_TREE, FLOW_TYPE_FLOW_CHART}:
         widget = QComboBox()
         widget.setProperty(param_property_name, spec.name)
+        widget.setProperty("visual_value_type", value_type)
         make_combo_searchable(widget)
         has_item_data = False
-        for item in choices:
-            if isinstance(item, tuple) and len(item) == 2:
-                widget.addItem(str(item[0]), item[1])
-                has_item_data = True
-            else:
-                widget.addItem(str(item))
-        index = widget.findData(value) if has_item_data or value_type in {FLOW_TYPE_BEHAVIOR_TREE, FLOW_TYPE_FLOW_CHART} else widget.findText(str(value))
-        if value in (None, ""):
-            index = -1
-        if value not in (None, "") and index < 0:
-            widget.addItem(str(value), value if has_item_data or value_type in {FLOW_TYPE_BEHAVIOR_TREE, FLOW_TYPE_FLOW_CHART} else None)
-            index = widget.count() - 1
-        if index >= 0:
-            widget.setCurrentIndex(index)
+        if value_type == "template":
+            populate_template_combo(widget, choices, "规则模板：由同名前缀的下划线样本自动合成")
+            set_template_combo_current_value(widget, value)
+        else:
+            for item in choices:
+                if isinstance(item, tuple) and len(item) == 2:
+                    widget.addItem(str(item[0]), item[1])
+                    has_item_data = True
+                else:
+                    widget.addItem(str(item))
+            index = widget.findData(value) if has_item_data or value_type in {FLOW_TYPE_BEHAVIOR_TREE, FLOW_TYPE_FLOW_CHART} else widget.findText(str(value))
+            if value in (None, ""):
+                index = -1
+            if value not in (None, "") and index < 0:
+                widget.addItem(str(value), value if has_item_data or value_type in {FLOW_TYPE_BEHAVIOR_TREE, FLOW_TYPE_FLOW_CHART} else None)
+                index = widget.count() - 1
+            if index >= 0:
+                widget.setCurrentIndex(index)
         widget.currentTextChanged.connect(choice_changed_callback or changed_callback)
         return widget
     if value_type == "template_list":
@@ -267,6 +279,8 @@ def read_visual_node_param_widget(widget):
     if isinstance(widget, QCheckBox):
         return widget.isChecked()
     if isinstance(widget, QComboBox):
+        if widget.property("visual_value_type") == "template":
+            return template_value_from_combo_choice(widget)
         from ok.gui.widget.ComboBoxUtil import combo_current_data
         return combo_current_data(widget)
     if isinstance(widget, QPlainTextEdit):
