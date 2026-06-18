@@ -6,11 +6,9 @@ fonts
 configs/
 configs_panghu_gui/
 configs_panghu_headless/
-configs_bd2_headless/
 configs_nikke/
 assets/
 ok_tasks/trees/*
-!ok_tasks/trees/bd2_*.json
 docs/panghu_level10_flow.md
 main_panghu_gui.py
 run_panghu_*.py
@@ -37,7 +35,6 @@ recordings/
 screenshots/
 click_screenshots/
 ok_templates/*
-!ok_templates/bd2_*.png
 !ok_templates/coco_annotations.json
 # Per-project workspace
 panghu/
