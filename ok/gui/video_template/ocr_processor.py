@@ -64,7 +64,12 @@ class VideoTemplateOcrProcessor:
             if progress:
                 resolution = "原始分辨率" if target_height <= 0 else f"{target_height}p"
                 progress(index, len(specs), f"图像识别加工 {index + 1}/{len(specs)} 文字识别 {resolution}")
-            ocr_boxes = run_ocr(frame, target_height=target_height)
+            ocr_unavailable_reason = ""
+            try:
+                ocr_boxes = run_ocr(frame, target_height=target_height)
+            except OCRUnavailableError as e:
+                ocr_boxes = []
+                ocr_unavailable_reason = str(e)
             enriched_boxes = enrich_ocr_boxes(
                 ocr_boxes,
                 spec.get("operation_points") or [],
@@ -86,6 +91,8 @@ class VideoTemplateOcrProcessor:
                 "image_file": image_file,
                 "status": FRAME_STATUS_OCR_DONE,
                 "ocr_boxes": enriched_boxes,
+                "ocr_unavailable": bool(ocr_unavailable_reason),
+                "ocr_unavailable_reason": ocr_unavailable_reason,
                 "candidate_boxes": candidate_boxes,
                 "ocr_text": "\n".join(box.get("text", "") for box in ocr_boxes if box.get("text")),
                 "candidate_context": build_candidate_context(enriched_boxes, spec),

@@ -7,6 +7,7 @@ import cv2
 import win32api
 import win32con
 import win32gui
+from PySide6.QtCore import QPoint, Qt
 from pynput import mouse
 
 from ok import og
@@ -40,13 +41,14 @@ class VideoTemplateRecorder:
         self.input_thread = None
         self.writer = None
         self.target_hwnd = None
+        self.preview_widget = None
         self.current_down = {}
         self.polled_buttons = {}
         self.discarded_event_count = 0
         self.recovered_event_count = 0
         self._lock = threading.Lock()
 
-    def start(self, preview_settings=None):
+    def start(self, preview_settings=None, preview_widget=None):
         if self.is_recording:
             return self.package
         capture_method = getattr(og.device_manager, "capture_method", None)
@@ -69,6 +71,7 @@ class VideoTemplateRecorder:
         self.started_at = time.time()
         self.is_recording = True
         self.target_hwnd = getattr(getattr(og.device_manager, "hwnd_window", None), "hwnd", None)
+        self.preview_widget = preview_widget
         self.current_down = {}
         self.polled_buttons = self._read_polled_buttons()
         self.discarded_event_count = 0
@@ -311,7 +314,49 @@ class VideoTemplateRecorder:
                 return self._normalize(x - client_pos[0], y - client_pos[1], right - left, bottom - top)
         except Exception:
             pass
+        preview_point = self._relative_preview_coords(x, y)
+        if preview_point is not None:
+            return preview_point
         return self._normalize(x, y, getattr(og.device_manager, "width", 0), getattr(og.device_manager, "height", 0))
+
+    def _relative_preview_coords(self, x, y):
+        widget = self.preview_widget
+        if widget is None:
+            return None
+        try:
+            if hasattr(widget, "isVisible") and not widget.isVisible():
+                return None
+            pixmap = widget.pixmap() if hasattr(widget, "pixmap") else None
+            if pixmap is None or pixmap.isNull():
+                return None
+            local = widget.mapFromGlobal(QPoint(int(x), int(y)))
+            contents = widget.contentsRect() if hasattr(widget, "contentsRect") else widget.rect()
+            if not contents.contains(local):
+                return None
+
+            pixmap_width = pixmap.width()
+            pixmap_height = pixmap.height()
+            if pixmap_width <= 0 or pixmap_height <= 0:
+                return None
+
+            draw_x = contents.x()
+            draw_y = contents.y()
+            if widget.alignment() & Qt.AlignHCenter:
+                draw_x += max(0, (contents.width() - pixmap_width) // 2)
+            elif widget.alignment() & Qt.AlignRight:
+                draw_x += max(0, contents.width() - pixmap_width)
+            if widget.alignment() & Qt.AlignVCenter:
+                draw_y += max(0, (contents.height() - pixmap_height) // 2)
+            elif widget.alignment() & Qt.AlignBottom:
+                draw_y += max(0, contents.height() - pixmap_height)
+
+            rel_x = local.x() - draw_x
+            rel_y = local.y() - draw_y
+            if rel_x < 0 or rel_y < 0 or rel_x > pixmap_width or rel_y > pixmap_height:
+                return None
+            return self._normalize(rel_x, rel_y, pixmap_width, pixmap_height)
+        except Exception:
+            return None
 
     @staticmethod
     def _normalize(x, y, width, height):

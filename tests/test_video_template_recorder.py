@@ -1,4 +1,5 @@
 import pytest
+from PySide6.QtCore import QPoint, QRect, Qt
 
 from ok.gui.video_template.recorder import VideoTemplateRecorder, mouse
 from ok.gui.video_template.store import VideoTemplateStore
@@ -105,3 +106,50 @@ def test_polled_input_transitions_record_click(tmp_path, monkeypatch):
     assert recorder.events[0]["type"] == "click"
     assert recorder.events[0]["x"] == 0.5
     assert recorder.events[0]["y"] == 0.6
+
+
+def test_preview_widget_click_records_when_capture_window_geometry_is_unavailable(tmp_path, monkeypatch):
+    class FakePixmap:
+        def isNull(self):
+            return False
+
+        def width(self):
+            return 1000
+
+        def height(self):
+            return 500
+
+    class FakePreviewWidget:
+        def isVisible(self):
+            return True
+
+        def pixmap(self):
+            return FakePixmap()
+
+        def mapFromGlobal(self, point):
+            return QPoint(point.x() - 100, point.y() - 200)
+
+        def contentsRect(self):
+            return QRect(0, 0, 1000, 500)
+
+        def alignment(self):
+            return Qt.AlignCenter
+
+    recorder = VideoTemplateRecorder(store=VideoTemplateStore(root=tmp_path))
+    recorder.is_recording = True
+    recorder.started_at = 100
+    recorder.preview_widget = FakePreviewWidget()
+    monkeypatch.setattr("ok.gui.video_template.recorder.time.time", lambda: 100.1)
+    monkeypatch.setattr(
+        "ok.gui.video_template.recorder.og.device_manager",
+        type("DeviceManager", (), {"hwnd_window": None, "width": 0, "height": 0})(),
+    )
+
+    recorder._on_click(600, 450, mouse.Button.left, True)
+    recorder._on_click(600, 450, mouse.Button.left, False)
+
+    assert recorder.event_count() == 1
+    assert recorder.events[0]["type"] == "click"
+    assert recorder.events[0]["x"] == pytest.approx(0.5)
+    assert recorder.events[0]["y"] == pytest.approx(0.5)
+    assert recorder.discarded_event_count == 0

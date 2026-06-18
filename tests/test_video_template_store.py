@@ -3,6 +3,8 @@ import os
 import numpy as np
 
 from ok.gui.video_template.ocr_processor import (
+    OCRUnavailableError,
+    VideoTemplateOcrProcessor,
     build_candidate_context,
     build_operation_candidate_boxes,
     build_operation_frame_specs,
@@ -155,6 +157,41 @@ def test_operation_points_fit_clicked_object_shape():
     assert 30 <= y <= 44
     assert 80 <= width <= 104
     assert 38 <= height <= 60
+
+
+def test_ocr_processor_keeps_keyframes_when_ocr_is_unavailable(monkeypatch):
+    class FakePackage:
+        def __init__(self):
+            self.frames = []
+
+        def load_ocr_frames(self):
+            return list(self.frames)
+
+        def save_ocr_frames(self, frames):
+            self.frames = list(frames)
+
+    package = FakePackage()
+    processor = VideoTemplateOcrProcessor(package)
+    monkeypatch.setattr(processor, "_read_frame_at", lambda _seconds: np.zeros((100, 200, 3), dtype=np.uint8))
+    monkeypatch.setattr(processor, "_write_keyframe", lambda frame_id, _frame: f"keyframes/{frame_id}.png")
+    monkeypatch.setattr(
+        "ok.gui.video_template.ocr_processor.run_ocr",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(OCRUnavailableError("OCR is not configured.")),
+    )
+
+    processed = processor._process_specs([{
+        "id": "event_0001_click_before",
+        "time": 1,
+        "kind": "click",
+        "source_event_id": "event_0001",
+        "source_stage": "click_before",
+        "operation_points": [{"x": 0.5, "y": 0.5, "role": "click"}],
+    }])
+
+    assert len(processed) == 1
+    assert processed[0]["ocr_boxes"] == []
+    assert processed[0]["ocr_unavailable"] is True
+    assert processed[0]["candidate_boxes"]
 
 
 def test_video_template_ocr_calls_executor_lib_directly():

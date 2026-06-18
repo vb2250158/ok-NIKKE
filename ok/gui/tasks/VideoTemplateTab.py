@@ -2069,7 +2069,7 @@ class RecordVideoTemplatePage(QWidget):
                 "preview_fps": self.preview_fps(),
                 "preview_recognition_resolution_percent": self.preview_resolution_percent(),
             }
-            self.recorder.start(preview_settings=settings)
+            self.recorder.start(preview_settings=settings, preview_widget=self.preview_label)
             self.start_btn.setEnabled(False)
             self.stop_btn.setEnabled(True)
             self.record_timer.start(500)
