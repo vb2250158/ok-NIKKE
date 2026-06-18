@@ -36,7 +36,11 @@ class VideoTemplateOcrProcessor:
     def process_all_operation_frames(self, progress=None):
         events = self.package.load_events()
         meta = self.package.load_meta()
-        specs = build_operation_frame_specs(events, float(meta.get("duration_seconds", 0) or 0))
+        specs = build_operation_frame_specs(
+            events,
+            float(meta.get("duration_seconds", 0) or 0),
+            fps=float(meta.get("fps", 0) or 0),
+        )
         return self._process_specs(specs, progress=progress)
 
     def process_current_frame(self, seconds, progress=None):
@@ -92,6 +96,8 @@ class VideoTemplateOcrProcessor:
                 "kind": spec["kind"],
                 "source_event_id": spec.get("source_event_id"),
                 "source_stage": spec.get("source_stage"),
+                "source_frame_index": spec.get("source_frame_index"),
+                "timing_source": spec.get("timing_source"),
                 "image_file": image_file,
                 "status": FRAME_STATUS_OCR_DONE,
                 "ocr_boxes": enriched_boxes,
@@ -137,16 +143,54 @@ class VideoTemplateOcrProcessor:
         return os.path.relpath(path, self.package.folder).replace("\\", "/")
 
 
-def build_operation_frame_specs(events, duration):
+def build_operation_frame_specs(events, duration, fps=0):
     specs = []
+    frame_interval = 1 / fps if fps and fps > 0 else 0
     for event in events:
         event_id = event.get("id")
         event_type = event.get("type")
         if event_type == "click":
             points = [{"x": event.get("x"), "y": event.get("y"), "role": "click"}]
+            pressed_index = int(event["pressed_frame_index"]) if event.get("pressed_frame_index") is not None else None
+            released_index = int(event["released_frame_index"]) if event.get("released_frame_index") is not None else None
+            if pressed_index is not None and frame_interval > 0:
+                before_time = frame_index_time(pressed_index, fps, duration)
+                before_source = "pressed_frame"
+            else:
+                before_time = float(event.get("pressed_at", event.get("time", 0)) or 0) - CLICK_BEFORE_SECONDS
+                before_source = "legacy_press_offset"
+            if released_index is not None and frame_interval > 0:
+                after_time = frame_index_time(released_index + 1, fps, duration)
+                after_source = "frame_after_release"
+            else:
+                released_at = event.get("released_at")
+                if released_at is None:
+                    released_at = float(event.get("time", 0) or 0) + float(event.get("down_time", 0) or 0)
+                after_time = released_at + CLICK_AFTER_SECONDS
+                after_source = "legacy_release_offset"
             specs.extend([
-                frame_spec(event_id, "click_before", "click", event.get("time", 0) - CLICK_BEFORE_SECONDS, duration, points),
-                frame_spec(event_id, "click_after", "click", event.get("time", 0) + CLICK_AFTER_SECONDS, duration, points),
+                frame_spec(
+                    event_id,
+                    "click_before",
+                    "click",
+                    before_time,
+                    duration,
+                    points,
+                    source_frame_index=pressed_index,
+                    timing_source=before_source,
+                    frame_interval=frame_interval,
+                ),
+                frame_spec(
+                    event_id,
+                    "click_after",
+                    "click",
+                    after_time,
+                    duration,
+                    points,
+                    source_frame_index=(released_index + 1 if released_index is not None else None),
+                    timing_source=after_source,
+                    frame_interval=frame_interval,
+                ),
             ])
         elif event_type == "drag":
             start = float(event.get("time", 0) or 0)
@@ -195,15 +239,29 @@ def sample_drag_path_points(path, max_points=4):
     return result
 
 
-def frame_spec(event_id, stage, kind, seconds, duration, points):
+def frame_spec(event_id, stage, kind, seconds, duration, points, source_frame_index=None,
+               timing_source=None, frame_interval=0):
     return {
         "id": f"{event_id}_{stage}",
-        "time": clamp(seconds, 0, duration),
+        "time": clamp_video_time(seconds, duration, frame_interval=frame_interval),
         "kind": kind,
         "source_event_id": event_id,
         "source_stage": stage,
+        "source_frame_index": source_frame_index,
+        "timing_source": timing_source,
         "operation_points": points,
     }
+
+
+def frame_index_time(index, fps, duration):
+    return clamp_video_time(max(0, int(index)) / max(1, fps), duration, frame_interval=(1 / max(1, fps)))
+
+
+def clamp_video_time(value, duration, frame_interval=0):
+    max_value = float(duration or 0)
+    if frame_interval and max_value > 0:
+        max_value = max(0, max_value - frame_interval)
+    return clamp(value, 0, max_value)
 
 
 def clamp(value, min_value, max_value):

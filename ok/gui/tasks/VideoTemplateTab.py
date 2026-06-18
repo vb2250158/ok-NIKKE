@@ -903,6 +903,10 @@ class RecordVideoTemplatePage(QWidget):
         self.preview_fps_edit.setText("8")
         self.preview_fps_edit.setFixedWidth(72)
         self.preview_fps_edit.textChanged.connect(self.update_preview_timer)
+        self.recording_fps_edit = LineEdit()
+        self.recording_fps_edit.setValidator(QIntValidator(1, 60, self.recording_fps_edit))
+        self.recording_fps_edit.setText("60")
+        self.recording_fps_edit.setFixedWidth(72)
         self.preview_resolution_edit = LineEdit()
         self.preview_resolution_edit.setValidator(QIntValidator(25, 100, self.preview_resolution_edit))
         self.preview_resolution_edit.setText("50")
@@ -912,6 +916,9 @@ class RecordVideoTemplatePage(QWidget):
         settings.addWidget(self.confidence_edit)
         settings.addWidget(BodyLabel(self.tr("预览帧率")))
         settings.addWidget(self.preview_fps_edit)
+        settings.addWidget(BodyLabel("FPS"))
+        settings.addWidget(BodyLabel(self.tr("录制帧率")))
+        settings.addWidget(self.recording_fps_edit)
         settings.addWidget(BodyLabel("FPS"))
         settings.addWidget(BodyLabel(self.tr("识别分辨率")))
         settings.addWidget(self.preview_resolution_edit)
@@ -2067,8 +2074,10 @@ class RecordVideoTemplatePage(QWidget):
                 "specified_preview_templates": self.configured_specific_preview_template_refs(),
                 "confidence_threshold": self.preview_confidence_threshold(),
                 "preview_fps": self.preview_fps(),
+                "recording_fps": self.recording_fps(),
                 "preview_recognition_resolution_percent": self.preview_resolution_percent(),
             }
+            self.recorder.fps = self.recording_fps()
             self.recorder.start(preview_settings=settings, preview_widget=self.preview_label)
             self.start_btn.setEnabled(False)
             self.stop_btn.setEnabled(True)
@@ -2099,6 +2108,9 @@ class RecordVideoTemplatePage(QWidget):
 
     def preview_fps(self):
         return max(1, min(30, self._int_from_edit(self.preview_fps_edit, 8)))
+
+    def recording_fps(self):
+        return max(1, min(60, self._int_from_edit(self.recording_fps_edit, 60)))
 
     def preview_resolution_percent(self):
         return max(25, min(100, self._int_from_edit(self.preview_resolution_edit, 50)))

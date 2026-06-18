@@ -28,7 +28,7 @@ class VideoTemplateRecorder:
     MOVE_DISTANCE = 0.01
     INPUT_POLL_INTERVAL = 0.01
 
-    def __init__(self, store=None, fps=10):
+    def __init__(self, store=None, fps=60):
         self.store = store or VideoTemplateStore()
         self.fps = fps
         self.package = None
@@ -107,11 +107,13 @@ class VideoTemplateRecorder:
         if self.current_down:
             self.current_down = {}
 
-        duration = max(0, time.time() - self.started_at)
+        wall_duration = max(0, time.time() - self.started_at)
+        video_duration = self.video_duration_seconds()
         with self._lock:
             events = list(self.events)
         self.package.save_events(events)
-        self.package.update_meta(duration_seconds=duration, frame_count=self.frame_count,
+        self.package.update_meta(duration_seconds=video_duration, wall_duration_seconds=wall_duration,
+                                 frame_count=self.frame_count,
                                  event_count=len(events), stopped_at=time.time(),
                                  discarded_event_count=self.discarded_event_count,
                                  recovered_event_count=self.recovered_event_count)
@@ -121,6 +123,9 @@ class VideoTemplateRecorder:
         if not self.started_at:
             return 0
         return max(0, time.time() - self.started_at)
+
+    def video_duration_seconds(self):
+        return max(0, self.frame_count / max(1, self.fps))
 
     def event_count(self):
         with self._lock:
@@ -200,7 +205,7 @@ class VideoTemplateRecorder:
             return
         rel_x, rel_y = self._relative_coords(x, y)
         point = self._capture_point(rel_x, rel_y)
-        event_time = time.time() - self.started_at
+        wall_time, frame_index, video_time = self._event_clock()
         button_text = self._button_text(button)
         if point is None:
             if pressed:
@@ -211,26 +216,36 @@ class VideoTemplateRecorder:
                 self._track_discarded_event()
                 return
             last_point = (down.get("path") or [down])[-1]
-            self._record_completed_pointer_event(down, event_time, last_point["x"], last_point["y"], button_text)
+            self._record_completed_pointer_event(
+                down,
+                wall_time,
+                frame_index,
+                video_time,
+                last_point["x"],
+                last_point["y"],
+                button_text,
+            )
             return
         rel_x, rel_y = point
         if pressed:
             self.current_down[button_text] = {
-                "time": event_time,
+                "time": video_time,
+                "wall_time": wall_time,
+                "frame_index": frame_index,
                 "screen_x": x,
                 "screen_y": y,
                 "x": rel_x,
                 "y": rel_y,
                 "button": button_text,
-                "path": [{"time": event_time, "x": rel_x, "y": rel_y}],
+                "path": [{"time": video_time, "frame_index": frame_index, "x": rel_x, "y": rel_y}],
             }
             return
 
         down = self.current_down.pop(button_text, None)
         if not down:
-            self._record_recovered_click(event_time, rel_x, rel_y, button_text)
+            self._record_recovered_click(wall_time, frame_index, video_time, rel_x, rel_y, button_text)
             return
-        self._record_completed_pointer_event(down, event_time, rel_x, rel_y, button_text)
+        self._record_completed_pointer_event(down, wall_time, frame_index, video_time, rel_x, rel_y, button_text)
 
     def _handle_move(self, x, y):
         if not self.is_recording or not self.current_down:
@@ -240,20 +255,32 @@ class VideoTemplateRecorder:
         if point is None:
             return
         rel_x, rel_y = point
-        event_time = time.time() - self.started_at
+        _wall_time, frame_index, video_time = self._event_clock()
         for down in self.current_down.values():
             path = down.setdefault("path", [])
             if path and math.hypot(rel_x - path[-1]["x"], rel_y - path[-1]["y"]) < self.MOVE_DISTANCE:
                 continue
-            path.append({"time": event_time, "x": rel_x, "y": rel_y})
+            path.append({"time": video_time, "frame_index": frame_index, "x": rel_x, "y": rel_y})
 
-    def _record_recovered_click(self, event_time, rel_x, rel_y, button_text):
+    def _event_clock(self):
+        wall_time = time.time() - self.started_at
+        frame_index = max(0, self.frame_count - 1)
+        video_time = frame_index / max(1, self.fps)
+        return wall_time, frame_index, video_time
+
+    def _record_recovered_click(self, wall_time, frame_index, video_time, rel_x, rel_y, button_text):
         with self._lock:
             event_id = f"event_{len(self.events) + 1:04d}"
             self.events.append({
                 "id": event_id,
                 "type": "click",
-                "time": event_time,
+                "time": video_time,
+                "pressed_at": video_time,
+                "released_at": video_time,
+                "wall_pressed_at": wall_time,
+                "wall_released_at": wall_time,
+                "pressed_frame_index": frame_index,
+                "released_frame_index": frame_index,
                 "x": rel_x,
                 "y": rel_y,
                 "button": button_text,
@@ -262,9 +289,10 @@ class VideoTemplateRecorder:
             })
             self.recovered_event_count += 1
 
-    def _record_completed_pointer_event(self, down, event_time, rel_x, rel_y, button_text):
+    def _record_completed_pointer_event(self, down, wall_time, frame_index, video_time, rel_x, rel_y, button_text):
         distance = math.hypot(rel_x - down["x"], rel_y - down["y"])
-        duration = max(0, event_time - down["time"])
+        duration = max(0, wall_time - down.get("wall_time", wall_time))
+        video_duration = max(0, video_time - down["time"])
         with self._lock:
             event_id = f"event_{len(self.events) + 1:04d}"
             if distance < self.CLICK_DISTANCE and duration < self.CLICK_DURATION:
@@ -272,6 +300,12 @@ class VideoTemplateRecorder:
                     "id": event_id,
                     "type": "click",
                     "time": down["time"],
+                    "pressed_at": down["time"],
+                    "released_at": video_time,
+                    "wall_pressed_at": down.get("wall_time"),
+                    "wall_released_at": wall_time,
+                    "pressed_frame_index": down.get("frame_index"),
+                    "released_frame_index": frame_index,
                     "x": down["x"],
                     "y": down["y"],
                     "button": button_text,
@@ -279,19 +313,24 @@ class VideoTemplateRecorder:
                 })
             else:
                 path = list(down.get("path") or [])
-                if not path or path[-1].get("time") != event_time:
-                    path.append({"time": event_time, "x": rel_x, "y": rel_y})
+                if not path or path[-1].get("time") != video_time:
+                    path.append({"time": video_time, "frame_index": frame_index, "x": rel_x, "y": rel_y})
                 self.events.append({
                     "id": event_id,
                     "type": "drag",
                     "time": down["time"],
-                    "end_time": event_time,
+                    "end_time": video_time,
+                    "pressed_frame_index": down.get("frame_index"),
+                    "released_frame_index": frame_index,
+                    "wall_pressed_at": down.get("wall_time"),
+                    "wall_released_at": wall_time,
                     "from_x": down["x"],
                     "from_y": down["y"],
                     "to_x": rel_x,
                     "to_y": rel_y,
                     "button": button_text,
                     "duration": duration,
+                    "video_duration": video_duration,
                     "path": path,
                 })
 

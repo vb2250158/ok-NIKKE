@@ -64,6 +64,46 @@ def test_build_operation_frame_specs_captures_click_and_drag_targets():
     assert specs[8]["time"] == 2.6
 
 
+def test_click_operation_frames_use_recorded_press_and_release_frame_indices():
+    events = [{
+        "id": "event_0001",
+        "type": "click",
+        "time": 2.0,
+        "pressed_at": 2.0,
+        "released_at": 2.05,
+        "pressed_frame_index": 120,
+        "released_frame_index": 123,
+        "x": 0.2,
+        "y": 0.3,
+    }]
+
+    specs = build_operation_frame_specs(events, duration=10, fps=60)
+
+    assert specs[0]["source_stage"] == "click_before"
+    assert specs[0]["time"] == 120 / 60
+    assert specs[0]["source_frame_index"] == 120
+    assert specs[0]["timing_source"] == "pressed_frame"
+    assert specs[1]["source_stage"] == "click_after"
+    assert specs[1]["time"] == 124 / 60
+    assert specs[1]["source_frame_index"] == 124
+    assert specs[1]["timing_source"] == "frame_after_release"
+
+
+def test_frame_index_timing_clamps_to_last_readable_video_frame():
+    events = [{
+        "id": "event_0001",
+        "type": "click",
+        "pressed_frame_index": 58,
+        "released_frame_index": 59,
+        "x": 0.2,
+        "y": 0.3,
+    }]
+
+    specs = build_operation_frame_specs(events, duration=1.0, fps=60)
+
+    assert specs[1]["time"] == (59 / 60)
+
+
 def test_package_status_and_export_only_confirmed_material(tmp_path):
     store = VideoTemplateStore(root=tmp_path)
     package = store.create_package()

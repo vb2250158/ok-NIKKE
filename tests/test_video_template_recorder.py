@@ -23,14 +23,22 @@ def test_window_focus_change_does_not_drop_in_flight_click(tmp_path, monkeypatch
         times=[100, 100.0, 100.2],
         points=[(0.4, 0.5), (0.4, 0.5)],
     )
+    recorder.fps = 60
+    recorder.frame_count = 120
 
     recorder._on_click(400, 500, mouse.Button.left, True)
+    recorder.frame_count = 126
     recorder._on_window(False)
     recorder._on_click(400, 500, mouse.Button.left, False)
 
     assert recorder.event_count() == 1
     assert recorder.events[0]["type"] == "click"
     assert recorder.events[0]["down_time"] == pytest.approx(0.2)
+    assert recorder.events[0]["time"] == pytest.approx(119 / 60)
+    assert recorder.events[0]["pressed_at"] == pytest.approx(119 / 60)
+    assert recorder.events[0]["released_at"] == pytest.approx(125 / 60)
+    assert recorder.events[0]["pressed_frame_index"] == 119
+    assert recorder.events[0]["released_frame_index"] == 125
 
 
 def test_release_without_down_is_recovered_as_click(tmp_path, monkeypatch):
@@ -40,12 +48,14 @@ def test_release_without_down_is_recovered_as_click(tmp_path, monkeypatch):
         times=[100, 100.3],
         points=[(0.3, 0.4)],
     )
+    recorder.frame_count = 12
 
     recorder._on_click(300, 400, mouse.Button.left, False)
 
     assert recorder.event_count() == 1
     assert recorder.events[0]["type"] == "click"
     assert recorder.events[0]["recovered"] == "missing_down"
+    assert recorder.events[0]["pressed_frame_index"] == 11
     assert recorder.recovered_event_count == 1
 
 
@@ -91,6 +101,8 @@ def test_polled_input_transitions_record_click(tmp_path, monkeypatch):
         times=[100, 100.0, 100.05, 100.1],
         points=[(0.5, 0.6), (0.5, 0.6), (0.5, 0.6)],
     )
+    recorder.fps = 60
+    recorder.frame_count = 60
     states = iter([
         {"left": True, "right": False, "middle": False},
         {"left": False, "right": False, "middle": False},
@@ -100,12 +112,14 @@ def test_polled_input_transitions_record_click(tmp_path, monkeypatch):
     recorder.polled_buttons = {"left": False, "right": False, "middle": False}
 
     recorder._poll_input_once()
+    recorder.frame_count = 64
     recorder._poll_input_once()
 
     assert recorder.event_count() == 1
     assert recorder.events[0]["type"] == "click"
     assert recorder.events[0]["x"] == 0.5
     assert recorder.events[0]["y"] == 0.6
+    assert recorder.events[0]["released_frame_index"] == 63
 
 
 def test_preview_widget_click_records_when_capture_window_geometry_is_unavailable(tmp_path, monkeypatch):
@@ -138,6 +152,8 @@ def test_preview_widget_click_records_when_capture_window_geometry_is_unavailabl
     recorder = VideoTemplateRecorder(store=VideoTemplateStore(root=tmp_path))
     recorder.is_recording = True
     recorder.started_at = 100
+    recorder.fps = 60
+    recorder.frame_count = 30
     recorder.preview_widget = FakePreviewWidget()
     monkeypatch.setattr("ok.gui.video_template.recorder.time.time", lambda: 100.1)
     monkeypatch.setattr(
@@ -153,3 +169,19 @@ def test_preview_widget_click_records_when_capture_window_geometry_is_unavailabl
     assert recorder.events[0]["x"] == pytest.approx(0.5)
     assert recorder.events[0]["y"] == pytest.approx(0.5)
     assert recorder.discarded_event_count == 0
+
+
+def test_video_duration_uses_written_frames_not_wall_clock(tmp_path, monkeypatch):
+    store = VideoTemplateStore(root=tmp_path)
+    recorder = VideoTemplateRecorder(store=store, fps=60)
+    recorder.package = store.create_package()
+    recorder.is_recording = True
+    recorder.started_at = 100
+    recorder.frame_count = 120
+    monkeypatch.setattr("ok.gui.video_template.recorder.time.time", lambda: 105)
+
+    package = recorder.stop()
+    meta = package.load_meta()
+
+    assert meta["duration_seconds"] == pytest.approx(2.0)
+    assert meta["wall_duration_seconds"] == pytest.approx(5.0)
