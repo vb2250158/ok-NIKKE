@@ -1,8 +1,9 @@
-import json
+﻿import json
 import os
 from typing import TypedDict
 
 import cv2
+from ok.util.image_io import cv_imread, cv_imwrite
 from PySide6.QtCore import Qt, Signal, QTimer, QRunnable, QThreadPool, QObject
 from PySide6.QtGui import QPixmap, QImage
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout,
@@ -12,6 +13,7 @@ from qfluentwidgets import (PushButton, PrimaryPushButton, FluentIcon,
                             qconfig, IndeterminateProgressRing)
 
 from ok import Config, og
+from ok.util.file import resolve_workspace_path
 from ok.util.logger import Logger
 
 logger = Logger.get_logger(__name__)
@@ -74,9 +76,7 @@ def _configured_coco_path():
     coco_path = str(template_matching.get("coco_feature_json") or "").strip()
     if not coco_path:
         return None
-    if os.path.isabs(coco_path):
-        return os.path.normpath(coco_path)
-    return os.path.normpath(os.path.join(os.getcwd(), coco_path))
+    return resolve_workspace_path(coco_path, getattr(og, "config", None))
 
 
 def _configured_template_folder():
@@ -618,7 +618,7 @@ class TemplateTab(QWidget):
                 self.template_tab_config.get('next_image_index', 0)
             )
             file_path = os.path.join(folder, f"{name}.png")
-            cv2.imwrite(file_path, frame)
+            cv_imwrite(file_path, frame)
             if name.isdigit():
                 self.template_tab_config['next_image_index'] = int(name) + 1
 
@@ -643,7 +643,7 @@ class TemplateTab(QWidget):
                 return  # Already exists
 
         # Read image dimensions
-        img = cv2.imread(image_path)
+        img = cv_imread(image_path)
         if img is not None:
             h, w = img.shape[:2]
         else:

@@ -2,6 +2,8 @@ from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -13,6 +15,10 @@ from PySide6.QtWidgets import (
 )
 from qfluentwidgets import FluentIcon, PushButton
 
+from ok.gui.widget.TemplateChoice import (
+    populate_template_combo,
+    template_value_from_combo_choice,
+)
 from ok.gui.visual_flow.node_editor_widgets import NodeTypeDropdown
 from ok.gui.widget.ComboBoxUtil import make_combo_searchable
 
@@ -25,6 +31,7 @@ DISPLAY_LABELS = {
     "relative_click": "Relative Click",
     "swipe": "Swipe",
     "drag_template_to_template": "Drag Template To Template",
+    "drag_relative_to_template": "Drag Relative To Template",
     "templates_visible": "Templates Visible",
     "screen_matches": "Screen Matches",
     "success": "Success",
@@ -66,6 +73,7 @@ class VisualFlowPropertyPanel(QScrollArea):
             show_template_insert=False,
             show_template_preview=True,
             show_last_screenshot=False,
+            show_task_header=True,
             parent=None,
     ):
         super().__init__(parent)
@@ -80,11 +88,17 @@ class VisualFlowPropertyPanel(QScrollArea):
         self.task_name_edit = QLineEdit()
         self.task_description_edit = QLineEdit()
         self.visible_in_task_list_check = QCheckBox()
-        task_form = QFormLayout()
+        self._template_choices = []
+        self.task_form_widget = QWidget()
+        task_form = QFormLayout(self.task_form_widget)
+        task_form.setContentsMargins(0, 0, 0, 0)
         task_form.addRow(vf_tr("Task Name"), self.task_name_edit)
         task_form.addRow(vf_tr("Task Description"), self.task_description_edit)
         task_form.addRow(vf_tr("Show in task list"), self.visible_in_task_list_check)
-        self.layout.addLayout(task_form)
+        if show_task_header:
+            self.layout.addWidget(self.task_form_widget)
+        else:
+            self.task_form_widget.hide()
 
         self.new_node_type_combo = None
         self.node_buttons = None
@@ -270,18 +284,20 @@ class VisualFlowPropertyPanel(QScrollArea):
         return [widget for widget in widgets if widget is not None]
 
     def set_template_choices(self, choices):
+        self._template_choices = list(choices or [])
         if self.template_combo is None:
             return
-        self.template_combo.clear()
-        self.template_combo.addItems([str(choice) for choice in choices])
+        populate_template_combo(
+            self.template_combo,
+            self._template_choices,
+            vf_tr("规则模板：由同名前缀的下划线样本自动合成"),
+        )
 
     def template_choices(self):
-        if self.template_combo is None:
-            return []
-        return [self.template_combo.itemText(index) for index in range(self.template_combo.count())]
+        return list(self._template_choices)
 
     def current_template(self):
-        return self.template_combo.currentText() if self.template_combo is not None else ""
+        return template_value_from_combo_choice(self.template_combo) if self.template_combo is not None else ""
 
     def set_template_preview(self, pixmap, template_names=None):
         visible = pixmap is not None and not pixmap.isNull()
@@ -344,3 +360,44 @@ class VisualFlowPropertyPanel(QScrollArea):
         old = widget.blockSignals(block_signals)
         widget.setChecked(bool(checked))
         widget.blockSignals(old)
+
+
+class VisualFlowInfoDialog(QDialog):
+    """Modal editor for task-level visual flow metadata."""
+
+    def __init__(self, title, name="", description="", visible=True, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(title or vf_tr("Visual Flow Info"))
+        self.setMinimumWidth(480)
+
+        self.name_edit = QLineEdit()
+        self.description_edit = QPlainTextEdit()
+        self.description_edit.setMinimumHeight(110)
+        self.visible_in_task_list_check = QCheckBox()
+
+        form = QFormLayout()
+        form.addRow(vf_tr("Task Name"), self.name_edit)
+        form.addRow(vf_tr("Task Description"), self.description_edit)
+        form.addRow(vf_tr("Show in task list"), self.visible_in_task_list_check)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+
+        layout = QVBoxLayout(self)
+        layout.addLayout(form)
+        layout.addWidget(buttons)
+
+        self.set_header(name, description, visible)
+
+    def set_header(self, name="", description="", visible=True):
+        self.name_edit.setText("" if name is None else str(name))
+        self.description_edit.setPlainText("" if description is None else str(description))
+        self.visible_in_task_list_check.setChecked(bool(visible))
+
+    def read_header(self):
+        return {
+            "name": self.name_edit.text(),
+            "description": self.description_edit.toPlainText(),
+            "visible_in_task_list": self.visible_in_task_list_check.isChecked(),
+        }

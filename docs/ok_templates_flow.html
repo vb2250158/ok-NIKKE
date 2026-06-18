@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OK Templates Flow</title>
+  <style>
+    :root {
+      --bg: #f7f9fb;
+      --paper: #ffffff;
+      --ink: #1f2933;
+      --muted: #64748b;
+      --line: #cad5e0;
+      --blue: #2563eb;
+      --green: #13866f;
+      --amber: #b7791f;
+      --rose: #c2415b;
+      --cyan: #147f9f;
+      --violet: #6d5bd0;
+      --shadow: 0 14px 36px rgba(27, 39, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #eef6f8 0, rgba(238, 246, 248, 0) 260px),
+        var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    main {
+      width: min(1380px, calc(100vw - 40px));
+      margin: 0 auto;
+      padding: 34px 0 56px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 26px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3.2vw, 46px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 820px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .meta {
+      display: grid;
+      gap: 8px;
+      min-width: 250px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid #d8e3ec;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(31, 41, 51, 0.05);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .meta strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    section {
+      margin-top: 22px;
+      padding: 22px;
+      background: var(--paper);
+      border: 1px solid #dce5ec;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 21px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 2px 14px;
+    }
+
+    .flow-row.wrap {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      align-items: flex-start;
+    }
+
+    .node {
+      position: relative;
+      flex: 0 0 auto;
+      min-width: 138px;
+      max-width: 210px;
+      min-height: 56px;
+      display: grid;
+      place-items: center;
+      padding: 10px 12px;
+      border: 1px solid #d3dee8;
+      border-top: 4px solid var(--blue);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      text-align: center;
+      font-size: 14px;
+      font-weight: 650;
+      box-shadow: 0 8px 18px rgba(31, 41, 51, 0.06);
+    }
+
+    .node.green { border-top-color: var(--green); }
+    .node.amber { border-top-color: var(--amber); }
+    .node.rose { border-top-color: var(--rose); }
+    .node.cyan { border-top-color: var(--cyan); }
+    .node.violet { border-top-color: var(--violet); }
+
+    .arrow {
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      color: #7b8da2;
+      font-size: 25px;
+      font-weight: 400;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .lane {
+      border: 1px solid #dce5ec;
+      border-radius: 8px;
+      background: #fbfdff;
+      overflow: hidden;
+    }
+
+    .lane-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      padding: 12px 14px;
+      border-bottom: 1px solid #dce5ec;
+      background: #f2f7fa;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .mark {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .mark.green { background: var(--green); box-shadow: 0 0 0 4px rgba(19, 134, 111, 0.13); }
+    .mark.amber { background: var(--amber); box-shadow: 0 0 0 4px rgba(183, 121, 31, 0.14); }
+    .mark.rose { background: var(--rose); box-shadow: 0 0 0 4px rgba(194, 65, 91, 0.12); }
+    .mark.cyan { background: var(--cyan); box-shadow: 0 0 0 4px rgba(20, 127, 159, 0.12); }
+    .mark.violet { background: var(--violet); box-shadow: 0 0 0 4px rgba(109, 91, 208, 0.12); }
+
+    ol {
+      margin: 0;
+      padding: 12px 14px 14px 36px;
+    }
+
+    li {
+      margin: 7px 0;
+      padding-left: 2px;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .module {
+      border: 1px solid #dce5ec;
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+    }
+
+    .module h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 10px;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .module p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 9px;
+      border: 1px solid #d7e1ea;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .note {
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      border-left: 4px solid var(--cyan);
+      background: #f4fbfd;
+      color: #45566a;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      main {
+        width: min(100vw - 24px, 1380px);
+        padding-top: 24px;
+      }
+
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      section {
+        padding: 16px;
+      }
+
+      .node {
+        min-width: 128px;
+        max-width: 180px;
+      }
+    }
+
+    @media print {
+      body { background: #fff; }
+      main { width: 100%; padding: 0; }
+      section { break-inside: avoid; box-shadow: none; }
+      .flow-row { overflow: visible; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>OK Templates Flow</h1>
+        <p class="lead">根据 `ok_templates.rar` 中 COCO 标注整理出的 PangHu 可视化自动化流程。主图展示从启动、新手主线到日常模块的整体路径，下面按系统拆分成可检查的动作组。</p>
+      </div>
+      <aside class="meta" aria-label="source summary">
+        <span><strong>来源</strong> ok_templates/coco_annotations.json</span>
+        <span><strong>模板</strong> ok_templates/*.png</span>
+        <span><strong>类别</strong> 180 个动作/状态标注</span>
+      </aside>
+    </header>
+
+    <section>
+      <h2>总览</h2>
+      <div class="flow-row">
+        <div class="node blue">启动游戏</div>
+        <div class="arrow">→</div>
+        <div class="node cyan">关闭公告/阻塞弹窗</div>
+        <div class="arrow">→</div>
+        <div class="node green">开始游戏</div>
+        <div class="arrow">→</div>
+        <div class="node amber">剧情/确认处理</div>
+        <div class="arrow">→</div>
+        <div class="node rose">新手主线</div>
+        <div class="arrow">→</div>
+        <div class="node violet">主界面日常分流</div>
+      </div>
+      <div class="module-grid">
+        <div class="module">
+          <h3><span class="mark rose"></span>新手主线</h3>
+          <p>清废墟、修复仓库、种植与收割小麦、修复磨坊、制作面粉、修复烘焙店、制作面包。</p>
+        </div>
+        <div class="module">
+          <h3><span class="mark amber"></span>主线后续</h3>
+          <p>加速建造、篝火晚会、起名送礼、休息、订单交付、镇工所动物编队。</p>
+        </div>
+        <div class="module">
+          <h3><span class="mark green"></span>日常入口</h3>
+          <p>小岛指南、成就、冒险、建造、许愿、码头等主界面入口动作。</p>
+        </div>
+        <div class="module">
+          <h3><span class="mark violet"></span>扩展玩法</h3>
+          <p>海岛绮遇、商店、动物图鉴、仓库、活动、小岛学社、好友、运动会、博物馆、钓鱼。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>新手主线</h2>
+      <div class="flow-row">
+        <div class="node green">主界面_开始游戏</div>
+        <div class="arrow">→</div>
+        <div class="node cyan">关闭公告</div>
+        <div class="arrow">→</div>
+        <div class="node amber">跳过剧情/确认</div>
+        <div class="arrow">→</div>
+        <div class="node rose">仓库_移除废墟</div>
+        <div class="arrow">→</div>
+        <div class="node green">农田种植小麦</div>
+        <div class="arrow">→</div>
+        <div class="node green">收割小麦</div>
+        <div class="arrow">→</div>
+        <div class="node amber">确定升至 2 级</div>
+      </div>
+      <div class="flow-row">
+        <div class="node rose">磨坊_修复</div>
+        <div class="arrow">→</div>
+        <div class="node green">制作面粉</div>
+        <div class="arrow">→</div>
+        <div class="node rose">修复烘焙店</div>
+        <div class="arrow">→</div>
+        <div class="node amber">蒙布朗加入/剧情</div>
+        <div class="arrow">→</div>
+        <div class="node green">制作面包</div>
+        <div class="arrow">→</div>
+        <div class="node violet">领取制作面包任务奖励</div>
+      </div>
+      <div class="split">
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark cyan"></span>启动与剧情</h3>
+          <ol>
+            <li>主界面_开始游戏</li>
+            <li>关闭公告</li>
+            <li>跳过剧情</li>
+            <li>跳过剧情_确定跳过</li>
+            <li>跳过剧情_未勾选不再显示 / 已勾选不再显示</li>
+          </ol>
+        </div>
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark green"></span>农田与仓库</h3>
+          <ol>
+            <li>仓库_移除废墟 / 移除废墟完成</li>
+            <li>仓库_点击修复废墟 / 点击修复废墟2</li>
+            <li>仓库_修复完成</li>
+            <li>农田_点击</li>
+            <li>拖拽小麦到空农田</li>
+            <li>拖拽镰刀到成熟农田</li>
+          </ol>
+        </div>
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark rose"></span>磨坊与烘焙店</h3>
+          <ol>
+            <li>磨坊_修复 / 修复跳转</li>
+            <li>点击磨坊废墟 / 修复 / 修复完成</li>
+            <li>制作面粉 / 制作面粉跳转</li>
+            <li>拖拽面粉到磨坊栏位</li>
+            <li>修复烘焙店 / 修复跳转</li>
+            <li>制作面包并领取任务奖励</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>主线后续</h2>
+      <div class="split">
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark amber"></span>加速建造</h3>
+          <ol>
+            <li>加速_点击正在建造的建筑</li>
+            <li>加速_点击加速</li>
+            <li>加速_确定加速建造建筑</li>
+          </ol>
+        </div>
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark rose"></span>角色互动</h3>
+          <ol>
+            <li>点击输入名字 / 已经输入名字 / 确定名字</li>
+            <li>礼物_赠送礼物</li>
+            <li>礼物_选择礼物 / 确定赠送的礼物</li>
+            <li>礼物_退出动物界面</li>
+          </ol>
+        </div>
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark green"></span>休息与订单</h3>
+          <ol>
+            <li>休息_休息到明天</li>
+            <li>休息_确定休息 / 取消休息</li>
+            <li>订单_居民关系详情</li>
+            <li>订单_订单可以交付</li>
+            <li>订单_交付订单</li>
+          </ol>
+        </div>
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark violet"></span>镇工所</h3>
+          <ol>
+            <li>镇工所_添加动物</li>
+            <li>镇工所_点击添加动物</li>
+            <li>镇工所_已选择的动物</li>
+            <li>镇工所_编队人数</li>
+            <li>镇工所_保存选择的动物</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>日常入口</h2>
+      <div class="module-grid">
+        <div class="module">
+          <h3><span class="mark green"></span>小岛指南</h3>
+          <div class="chips">
+            <span class="chip">胖虎便签领取奖励</span>
+            <span class="chip">切换页面</span>
+            <span class="chip">岛建日志任务跳转</span>
+            <span class="chip">阶段小结切换页面</span>
+            <span class="chip">阶段小结领取奖励</span>
+          </div>
+        </div>
+        <div class="module">
+          <h3><span class="mark amber"></span>成就</h3>
+          <div class="chips">
+            <span class="chip">菜单_打开成就</span>
+            <span class="chip">选择成就</span>
+            <span class="chip">领取奖励</span>
+            <span class="chip">动物养成</span>
+            <span class="chip">小岛生活</span>
+            <span class="chip">交朋结友</span>
+          </div>
+        </div>
+        <div class="module">
+          <h3><span class="mark cyan"></span>冒险</h3>
+          <div class="chips">
+            <span class="chip">打开冒险奖励</span>
+            <span class="chip">打开冒险日常</span>
+            <span class="chip">打开动物图鉴</span>
+            <span class="chip">开始冒险</span>
+            <span class="chip">返回小岛界面</span>
+          </div>
+        </div>
+        <div class="module">
+          <h3><span class="mark rose"></span>建造/许愿/码头</h3>
+          <div class="chips">
+            <span class="chip">选择建筑</span>
+            <span class="chip">切换便签</span>
+            <span class="chip">确认建造</span>
+            <span class="chip">心愿跳转</span>
+            <span class="chip">切换许愿主题卡池</span>
+            <span class="chip">码头_全部放置</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>活动与养成</h2>
+      <div class="module-grid">
+        <div class="module">
+          <h3><span class="mark violet"></span>海岛绮遇</h3>
+          <div class="chips">
+            <span class="chip">打开购买等级</span>
+            <span class="chip">打开潮汐之诺</span>
+            <span class="chip">打开任务</span>
+            <span class="chip">增减购买等级</span>
+            <span class="chip">购买潮汐之诺</span>
+            <span class="chip">购买碧海之约</span>
+            <span class="chip">领取经验</span>
+            <span class="chip">打开本期任务</span>
+          </div>
+        </div>
+        <div class="module">
+          <h3><span class="mark amber"></span>商店</h3>
+          <div class="chips">
+            <span class="chip">切换页面</span>
+            <span class="chip">购买月卡</span>
+            <span class="chip">选择商品</span>
+            <span class="chip">确认购买</span>
+            <span class="chip">购买成功</span>
+          </div>
+        </div>
+        <div class="module">
+          <h3><span class="mark green"></span>动物图鉴</h3>
+          <div class="chips">
+            <span class="chip">选择动物</span>
+            <span class="chip">切换页面</span>
+            <span class="chip">升级动物</span>
+            <span class="chip">自动添加材料</span>
+            <span class="chip">确认升级</span>
+            <span class="chip">退出升级</span>
+          </div>
+        </div>
+        <div class="module">
+          <h3><span class="mark cyan"></span>仓库/活动/学社</h3>
+          <div class="chips">
+            <span class="chip">出售产品</span>
+            <span class="chip">升级仓库</span>
+            <span class="chip">确认出售</span>
+            <span class="chip">活动签到</span>
+            <span class="chip">领取活跃度</span>
+            <span class="chip">任务跳转</span>
+            <span class="chip">升级建筑</span>
+            <span class="chip">升级生产效率</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>社交、比赛与钓鱼</h2>
+      <div class="split">
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark green"></span>好友</h3>
+          <ol>
+            <li>好友_切换页面</li>
+            <li>好友_申请好友</li>
+            <li>好友_输入玩家id</li>
+            <li>好友_搜索玩家</li>
+            <li>好友_刷新列表</li>
+          </ol>
+        </div>
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark rose"></span>运动会</h3>
+          <ol>
+            <li>打开荣誉大厅 / 切换界面 / 挂机奖励</li>
+            <li>荣誉大厅切换页面 / 领取奖励 / 领取进度奖励</li>
+            <li>添加动物 / 点击选择动物 / 保存选择</li>
+            <li>刷新对手 / 开始比赛</li>
+            <li>持续点击跑步 / 跳过 / 继续结算 / 点击继续</li>
+          </ol>
+        </div>
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark amber"></span>博物馆/图鉴奖励</h3>
+          <ol>
+            <li>博物馆_切换页面</li>
+            <li>博物馆_选择化石</li>
+            <li>图鉴奖励</li>
+            <li>生产积分_领取进度奖励</li>
+          </ol>
+        </div>
+        <div class="lane">
+          <h3 class="lane-title"><span class="mark cyan"></span>钓鱼</h3>
+          <ol>
+            <li>钓鱼大师 / 钓鱼图鉴 / 主界面切换页面</li>
+            <li>图鉴奖励 / 仓库切换页面 / 挑战</li>
+            <li>道具切换页面 / 升级钓竿 / 升级鱼线</li>
+            <li>添加鱼竿组件 / 切换鱼竿 / 切换鱼线</li>
+            <li>购买船只 / 解锁动物协助栏位</li>
+            <li>购买道具 / 装备道具 / 钓鱼按钮</li>
+          </ol>
+        </div>
+      </div>
+      <p class="note">说明：图中节点按 COCO 类别名前缀归并；如果要做成可执行行为树，下一步应把每个节点映射到模板名、坐标框、点击/拖拽动作和失败回退策略。</p>
+    </section>
+  </main>
+</body>
+</html>

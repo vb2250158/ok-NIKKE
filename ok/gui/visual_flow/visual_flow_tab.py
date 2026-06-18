@@ -183,6 +183,9 @@ class VisualFlowTab(Tab):
         path = current.data(0, PATH_ROLE)
         flow_type = current.data(0, FLOW_TYPE_ROLE)
         if not path:
+            editor = self.editors.get(flow_type)
+            if editor:
+                self.editor_stack.setCurrentWidget(editor)
             current.setExpanded(not current.isExpanded())
             return
         editor = self.editors.get(flow_type)

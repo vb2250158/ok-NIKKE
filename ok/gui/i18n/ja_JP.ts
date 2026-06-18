@@ -3369,5 +3369,25 @@
             <source>Stop Task</source>
             <translation>Stop Task</translation>
         </message>
+        <message>
+            <source>Info</source>
+            <translation>情報</translation>
+        </message>
+        <message>
+            <source>Visual Flow Info</source>
+            <translation>ビジュアルフロー情報</translation>
+        </message>
+        <message>
+            <source>Flow Chart Info</source>
+            <translation>フローチャート情報</translation>
+        </message>
+        <message>
+            <source>Behavior Tree Info</source>
+            <translation>ビヘイビアツリー情報</translation>
+        </message>
+        <message>
+            <source>Add Node</source>
+            <translation>ノードを追加</translation>
+        </message>
     </context>
 </TS>

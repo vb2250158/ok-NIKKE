@@ -31,7 +31,7 @@ from ok.util.handler import Handler, ExitEvent
 from ok.util.logger import config_logger, Logger
 from ok.util.process import check_mutex, get_first_gpu_free_memory_mib, parse_arguments_to_map, \
     WINDOWS_START_METHOD_START
-from ok.util.file import get_path_relative_to_exe, install_path_isascii
+from ok.util.file import get_path_relative_to_exe, install_path_isascii, resolve_workspace_path
 from ok.util.window import windows_graphics_available
 from ok.device.interaction import DoNothingInteraction, BaseInteraction, BrowserInteraction, PostMessageInteraction, \
     GenshinInteraction, ForegroundPostMessageInteraction, PyDirectInteraction
@@ -425,8 +425,6 @@ class OK:
             sys.path.insert(0, original_cwd)
         os.chdir(resolved)
         config["resolved_working_directory"] = resolved
-        self._resolve_working_directory_path(config, ("template_matching",), "coco_feature_json", resolved)
-        self._resolve_working_directory_path(config, ("behavior_tree",), "tree_folder", resolved)
 
     def _configured_working_directory(self, config):
         working_directory = str(config.get("working_directory") or "").strip()
@@ -455,16 +453,10 @@ class OK:
             return str(working_directory_config.get("default") or "").strip()
         return working_directory
 
-    def _resolve_working_directory_path(self, config, section_path, key, working_directory):
-        section = config
-        for section_key in section_path:
-            section = section.get(section_key) if isinstance(section, dict) else None
-        if not isinstance(section, dict):
-            return
-        path = section.get(key)
-        if not path or os.path.isabs(path):
-            return
-        section[key] = os.path.abspath(os.path.join(working_directory, path))
+    def _resolve_configured_workspace_path(self, path):
+        if not path:
+            return path
+        return resolve_workspace_path(path, self.config)
 
     @property
     def app(self):
@@ -680,6 +672,7 @@ class OK:
         template_matching = self.config.get('template_matching')
         if template_matching is not None:
             coco_feature_json = self.config.get('template_matching').get('coco_feature_json')
+            coco_feature_json = self._resolve_configured_workspace_path(coco_feature_json)
             self.feature_set = FeatureSet(self.debug, coco_feature_json,
                                           default_horizontal_variance=template_matching.get(
                                               'default_horizontal_variance', 0.002),
@@ -694,14 +687,17 @@ class OK:
             isascii, path = install_path_isascii()
             ocr_target_height = ocr.get('target_height', 0)
             if not isascii:
-                logger.info(f'show_path_ascii_error')
-                self.init_error = True
-                if self.should_init_task_manager_headless():
-                    raise RuntimeError(f'Install dir {path} must be an English path, move to another path.')
+                if self.config.get('allow_non_ascii_path'):
+                    logger.warning(f'Install dir contains non-ASCII characters, continuing by config: {path}')
                 else:
-                    self.app.show_path_ascii_error(path)
-                    self.app.exec()
-                return False
+                    logger.info(f'show_path_ascii_error')
+                    self.init_error = True
+                    if self.should_init_task_manager_headless():
+                        raise RuntimeError(f'Install dir {path} must be an English path, move to another path.')
+                    else:
+                        self.app.show_path_ascii_error(path)
+                        self.app.exec()
+                    return False
 
         self.task_executor = TaskExecutor(self.device_manager, exit_event=self.exit_event,
                                           wait_until_settle_time=self.config.get('wait_until_settle_time', 1),

@@ -1,0 +1,3968 @@
+{
+  "images": [
+    {
+      "id": 2,
+      "file_name": "1.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 4,
+      "file_name": "3.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 5,
+      "file_name": "4.png",
+      "width": 0,
+      "height": 0
+    },
+    {
+      "id": 6,
+      "file_name": "5.png",
+      "width": 0,
+      "height": 0
+    },
+    {
+      "id": 7,
+      "file_name": "6.png",
+      "width": 0,
+      "height": 0
+    },
+    {
+      "id": 8,
+      "file_name": "8.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 13,
+      "file_name": "17.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 15,
+      "file_name": "19.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 16,
+      "file_name": "20.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 21,
+      "file_name": "27.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 22,
+      "file_name": "28.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 24,
+      "file_name": "30.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 25,
+      "file_name": "31.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 28,
+      "file_name": "35.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 29,
+      "file_name": "36.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 30,
+      "file_name": "37.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 33,
+      "file_name": "40.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 34,
+      "file_name": "41.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 35,
+      "file_name": "42.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 38,
+      "file_name": "45.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 39,
+      "file_name": "46.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 42,
+      "file_name": "49.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 43,
+      "file_name": "50.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 44,
+      "file_name": "51.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 45,
+      "file_name": "52.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 47,
+      "file_name": "55.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 48,
+      "file_name": "56.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 49,
+      "file_name": "57.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 50,
+      "file_name": "58.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 53,
+      "file_name": "61.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 54,
+      "file_name": "62.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 55,
+      "file_name": "63.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 56,
+      "file_name": "64.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 57,
+      "file_name": "65.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 58,
+      "file_name": "66.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 59,
+      "file_name": "67.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 60,
+      "file_name": "68.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 61,
+      "file_name": "69.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 62,
+      "file_name": "70.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 64,
+      "file_name": "72.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 65,
+      "file_name": "73.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 66,
+      "file_name": "74.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 67,
+      "file_name": "77.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 68,
+      "file_name": "78.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 69,
+      "file_name": "80.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 70,
+      "file_name": "81.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 71,
+      "file_name": "82.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 72,
+      "file_name": "83.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 73,
+      "file_name": "84.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 74,
+      "file_name": "85.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 75,
+      "file_name": "86.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 76,
+      "file_name": "87.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 77,
+      "file_name": "88.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 78,
+      "file_name": "89.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 80,
+      "file_name": "92.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 81,
+      "file_name": "93.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 82,
+      "file_name": "94.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 83,
+      "file_name": "95.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 84,
+      "file_name": "96.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 85,
+      "file_name": "97.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 86,
+      "file_name": "98.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 87,
+      "file_name": "101.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 88,
+      "file_name": "102.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 89,
+      "file_name": "103.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 90,
+      "file_name": "104.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 91,
+      "file_name": "105.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 92,
+      "file_name": "106.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 93,
+      "file_name": "108.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 95,
+      "file_name": "110.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 96,
+      "file_name": "111.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 97,
+      "file_name": "112.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 98,
+      "file_name": "113.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 99,
+      "file_name": "115.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 100,
+      "file_name": "117.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 101,
+      "file_name": "118.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 102,
+      "file_name": "119.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 103,
+      "file_name": "120.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 104,
+      "file_name": "122.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 105,
+      "file_name": "123.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 106,
+      "file_name": "124.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 107,
+      "file_name": "125.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 108,
+      "file_name": "128.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 109,
+      "file_name": "129.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 110,
+      "file_name": "130.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 111,
+      "file_name": "131.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 112,
+      "file_name": "132.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 113,
+      "file_name": "133.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 114,
+      "file_name": "134.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 115,
+      "file_name": "135.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 116,
+      "file_name": "136.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 117,
+      "file_name": "137.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 118,
+      "file_name": "138.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 119,
+      "file_name": "139.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 120,
+      "file_name": "141.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 121,
+      "file_name": "142.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 122,
+      "file_name": "143.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 123,
+      "file_name": "145.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 124,
+      "file_name": "146.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 125,
+      "file_name": "147.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 126,
+      "file_name": "148.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 127,
+      "file_name": "150.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 128,
+      "file_name": "151.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 129,
+      "file_name": "152.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 130,
+      "file_name": "156.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 131,
+      "file_name": "157.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 132,
+      "file_name": "158.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 133,
+      "file_name": "159.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 134,
+      "file_name": "161.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 135,
+      "file_name": "162.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 136,
+      "file_name": "165.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 137,
+      "file_name": "166.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 138,
+      "file_name": "167.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 139,
+      "file_name": "168.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 140,
+      "file_name": "169.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 141,
+      "file_name": "170.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 142,
+      "file_name": "171.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 143,
+      "file_name": "manual_open_plot_click.png",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 4,
+      "category_id": 77,
+      "bbox": [
+        732,
+        768,
+        444,
+        83
+      ],
+      "area": 36852,
+      "iscrowd": 0
+    },
+    {
+      "id": 2,
+      "image_id": 2,
+      "category_id": 2,
+      "bbox": [
+        1810,
+        20,
+        90,
+        90
+      ],
+      "area": 8100,
+      "iscrowd": 0
+    },
+    {
+      "id": 3,
+      "image_id": 8,
+      "category_id": 1,
+      "bbox": [
+        1686,
+        27,
+        191,
+        83
+      ],
+      "area": 15853,
+      "iscrowd": 0
+    },
+    {
+      "id": 4,
+      "image_id": 13,
+      "category_id": 43,
+      "bbox": [
+        1011,
+        791,
+        264,
+        107
+      ],
+      "area": 28248,
+      "iscrowd": 0
+    },
+    {
+      "id": 5,
+      "image_id": 67,
+      "category_id": 9,
+      "bbox": [
+        803,
+        448,
+        321,
+        142
+      ],
+      "area": 45582,
+      "iscrowd": 0
+    },
+    {
+      "id": 6,
+      "image_id": 15,
+      "category_id": 4,
+      "bbox": [
+        1086,
+        708,
+        63,
+        69
+      ],
+      "area": 4347,
+      "iscrowd": 0
+    },
+    {
+      "id": 7,
+      "image_id": 16,
+      "category_id": 6,
+      "bbox": [
+        1009,
+        798,
+        271,
+        101
+      ],
+      "area": 27371,
+      "iscrowd": 0
+    },
+    {
+      "id": 8,
+      "image_id": 16,
+      "category_id": 8,
+      "bbox": [
+        1085,
+        715,
+        62,
+        57
+      ],
+      "area": 3534,
+      "iscrowd": 0
+    },
+    {
+      "id": 9,
+      "image_id": 67,
+      "category_id": 34,
+      "bbox": [
+        853,
+        279,
+        215,
+        78
+      ],
+      "area": 16770,
+      "iscrowd": 0
+    },
+    {
+      "id": 10,
+      "image_id": 21,
+      "category_id": 7,
+      "bbox": [
+        853,
+        748,
+        216,
+        95
+      ],
+      "area": 20520,
+      "iscrowd": 0
+    },
+    {
+      "id": 11,
+      "image_id": 22,
+      "category_id": 10,
+      "bbox": [
+        866,
+        236,
+        195,
+        207
+      ],
+      "area": 40365,
+      "iscrowd": 0
+    },
+    {
+      "id": 12,
+      "image_id": 68,
+      "category_id": 5,
+      "bbox": [
+        1029,
+        742,
+        266,
+        125
+      ],
+      "area": 33250,
+      "iscrowd": 0
+    },
+    {
+      "id": 13,
+      "image_id": 24,
+      "category_id": 11,
+      "bbox": [
+        748,
+        465,
+        437,
+        240
+      ],
+      "area": 104880,
+      "iscrowd": 0
+    },
+    {
+      "id": 14,
+      "image_id": 25,
+      "category_id": 13,
+      "bbox": [
+        205,
+        823,
+        183,
+        182
+      ],
+      "area": 33306,
+      "iscrowd": 0
+    },
+    {
+      "id": 15,
+      "image_id": 69,
+      "category_id": 67,
+      "bbox": [
+        784,
+        776,
+        352,
+        109
+      ],
+      "area": 38368,
+      "iscrowd": 0
+    },
+    {
+      "id": 16,
+      "image_id": 25,
+      "category_id": 14,
+      "bbox": [
+        887,
+        483,
+        145,
+        101
+      ],
+      "area": 14645,
+      "iscrowd": 0
+    },
+    {
+      "id": 17,
+      "image_id": 28,
+      "category_id": 16,
+      "bbox": [
+        1228,
+        956,
+        260,
+        109
+      ],
+      "area": 28340,
+      "iscrowd": 0
+    },
+    {
+      "id": 18,
+      "image_id": 29,
+      "category_id": 17,
+      "bbox": [
+        852,
+        750,
+        226,
+        89
+      ],
+      "area": 20114,
+      "iscrowd": 0
+    },
+    {
+      "id": 19,
+      "image_id": 70,
+      "category_id": 19,
+      "bbox": [
+        592,
+        436,
+        728,
+        134
+      ],
+      "area": 97552,
+      "iscrowd": 0
+    },
+    {
+      "id": 20,
+      "image_id": 30,
+      "category_id": 18,
+      "bbox": [
+        765,
+        383,
+        401,
+        266
+      ],
+      "area": 106666,
+      "iscrowd": 0
+    },
+    {
+      "id": 21,
+      "image_id": 33,
+      "category_id": 20,
+      "bbox": [
+        390,
+        387,
+        468,
+        270
+      ],
+      "area": 126360,
+      "iscrowd": 0
+    },
+    {
+      "id": 22,
+      "image_id": 34,
+      "category_id": 21,
+      "bbox": [
+        693,
+        368,
+        131,
+        119
+      ],
+      "area": 15589,
+      "iscrowd": 0
+    },
+    {
+      "id": 23,
+      "image_id": 34,
+      "category_id": 22,
+      "bbox": [
+        854,
+        367,
+        319,
+        223
+      ],
+      "area": 71137,
+      "iscrowd": 0
+    },
+    {
+      "id": 24,
+      "image_id": 71,
+      "category_id": 24,
+      "bbox": [
+        596,
+        438,
+        720,
+        134
+      ],
+      "area": 96480,
+      "iscrowd": 0
+    },
+    {
+      "id": 25,
+      "image_id": 71,
+      "category_id": 25,
+      "bbox": [
+        819,
+        671,
+        272,
+        106
+      ],
+      "area": 28832,
+      "iscrowd": 0
+    },
+    {
+      "id": 26,
+      "image_id": 38,
+      "category_id": 23,
+      "bbox": [
+        71,
+        352,
+        113,
+        111
+      ],
+      "area": 12543,
+      "iscrowd": 0
+    },
+    {
+      "id": 27,
+      "image_id": 39,
+      "category_id": 26,
+      "bbox": [
+        342,
+        744,
+        203,
+        78
+      ],
+      "area": 15834,
+      "iscrowd": 0
+    },
+    {
+      "id": 28,
+      "image_id": 50,
+      "category_id": 27,
+      "bbox": [
+        188,
+        829,
+        188,
+        194
+      ],
+      "area": 36472,
+      "iscrowd": 0
+    },
+    {
+      "id": 29,
+      "image_id": 35,
+      "category_id": 29,
+      "bbox": [
+        825,
+        877,
+        268,
+        109
+      ],
+      "area": 29212,
+      "iscrowd": 0
+    },
+    {
+      "id": 30,
+      "image_id": 72,
+      "category_id": 12,
+      "bbox": [
+        894,
+        650,
+        134,
+        123
+      ],
+      "area": 16482,
+      "iscrowd": 0
+    },
+    {
+      "id": 31,
+      "image_id": 50,
+      "category_id": 28,
+      "bbox": [
+        103,
+        611,
+        348,
+        155
+      ],
+      "area": 53940,
+      "iscrowd": 0
+    },
+    {
+      "id": 32,
+      "image_id": 64,
+      "category_id": 31,
+      "bbox": [
+        72,
+        351,
+        119,
+        114
+      ],
+      "area": 13566,
+      "iscrowd": 0
+    },
+    {
+      "id": 33,
+      "image_id": 73,
+      "category_id": 30,
+      "bbox": [
+        303,
+        848,
+        558,
+        188
+      ],
+      "area": 104904,
+      "iscrowd": 0
+    },
+    {
+      "id": 34,
+      "image_id": 65,
+      "category_id": 32,
+      "bbox": [
+        350,
+        750,
+        194,
+        73
+      ],
+      "area": 14162,
+      "iscrowd": 0
+    },
+    {
+      "id": 35,
+      "image_id": 42,
+      "category_id": 35,
+      "bbox": [
+        948,
+        174,
+        372,
+        509
+      ],
+      "area": 189348,
+      "iscrowd": 0
+    },
+    {
+      "id": 36,
+      "image_id": 43,
+      "category_id": 36,
+      "bbox": [
+        1253,
+        958,
+        259,
+        111
+      ],
+      "area": 28749,
+      "iscrowd": 0
+    },
+    {
+      "id": 37,
+      "image_id": 44,
+      "category_id": 37,
+      "bbox": [
+        848,
+        747,
+        232,
+        93
+      ],
+      "area": 21576,
+      "iscrowd": 0
+    },
+    {
+      "id": 38,
+      "image_id": 45,
+      "category_id": 38,
+      "bbox": [
+        803,
+        202,
+        333,
+        429
+      ],
+      "area": 142857,
+      "iscrowd": 0
+    },
+    {
+      "id": 39,
+      "image_id": 74,
+      "category_id": 33,
+      "bbox": [
+        995,
+        779,
+        283,
+        131
+      ],
+      "area": 37073,
+      "iscrowd": 0
+    },
+    {
+      "id": 40,
+      "image_id": 47,
+      "category_id": 40,
+      "bbox": [
+        70,
+        357,
+        115,
+        109
+      ],
+      "area": 12535,
+      "iscrowd": 0
+    },
+    {
+      "id": 41,
+      "image_id": 48,
+      "category_id": 41,
+      "bbox": [
+        350,
+        748,
+        190,
+        70
+      ],
+      "area": 13300,
+      "iscrowd": 0
+    },
+    {
+      "id": 42,
+      "image_id": 49,
+      "category_id": 42,
+      "bbox": [
+        1812,
+        22,
+        89,
+        90
+      ],
+      "area": 8010,
+      "iscrowd": 0
+    },
+    {
+      "id": 43,
+      "image_id": 13,
+      "category_id": 39,
+      "bbox": [
+        650,
+        792,
+        266,
+        113
+      ],
+      "area": 30058,
+      "iscrowd": 0
+    },
+    {
+      "id": 44,
+      "image_id": 75,
+      "category_id": 3,
+      "bbox": [
+        1802,
+        22,
+        103,
+        84
+      ],
+      "area": 8652,
+      "iscrowd": 0
+    },
+    {
+      "id": 45,
+      "image_id": 76,
+      "category_id": 45,
+      "bbox": [
+        350,
+        79,
+        268,
+        86
+      ],
+      "area": 23048,
+      "iscrowd": 0
+    },
+    {
+      "id": 46,
+      "image_id": 53,
+      "category_id": 46,
+      "bbox": [
+        72,
+        355,
+        109,
+        107
+      ],
+      "area": 11663,
+      "iscrowd": 0
+    },
+    {
+      "id": 47,
+      "image_id": 54,
+      "category_id": 47,
+      "bbox": [
+        349,
+        747,
+        198,
+        75
+      ],
+      "area": 14850,
+      "iscrowd": 0
+    },
+    {
+      "id": 48,
+      "image_id": 55,
+      "category_id": 48,
+      "bbox": [
+        1255,
+        953,
+        264,
+        114
+      ],
+      "area": 30096,
+      "iscrowd": 0
+    },
+    {
+      "id": 49,
+      "image_id": 56,
+      "category_id": 49,
+      "bbox": [
+        856,
+        743,
+        224,
+        93
+      ],
+      "area": 20832,
+      "iscrowd": 0
+    },
+    {
+      "id": 50,
+      "image_id": 57,
+      "category_id": 50,
+      "bbox": [
+        773,
+        224,
+        379,
+        384
+      ],
+      "area": 145536,
+      "iscrowd": 0
+    },
+    {
+      "id": 51,
+      "image_id": 58,
+      "category_id": 51,
+      "bbox": [
+        816,
+        1004,
+        281,
+        59
+      ],
+      "area": 16579,
+      "iscrowd": 0
+    },
+    {
+      "id": 52,
+      "image_id": 59,
+      "category_id": 52,
+      "bbox": [
+        1687,
+        27,
+        186,
+        86
+      ],
+      "area": 15996,
+      "iscrowd": 0
+    },
+    {
+      "id": 53,
+      "image_id": 60,
+      "category_id": 53,
+      "bbox": [
+        72,
+        468,
+        119,
+        105
+      ],
+      "area": 12495,
+      "iscrowd": 0
+    },
+    {
+      "id": 54,
+      "image_id": 61,
+      "category_id": 54,
+      "bbox": [
+        356,
+        748,
+        190,
+        74
+      ],
+      "area": 14060,
+      "iscrowd": 0
+    },
+    {
+      "id": 55,
+      "image_id": 62,
+      "category_id": 44,
+      "bbox": [
+        184,
+        824,
+        192,
+        198
+      ],
+      "area": 38016,
+      "iscrowd": 0
+    },
+    {
+      "id": 56,
+      "image_id": 62,
+      "category_id": 55,
+      "bbox": [
+        152,
+        490,
+        409,
+        264
+      ],
+      "area": 107976,
+      "iscrowd": 0
+    },
+    {
+      "id": 57,
+      "image_id": 77,
+      "category_id": 56,
+      "bbox": [
+        1082,
+        774,
+        259,
+        119
+      ],
+      "area": 30821,
+      "iscrowd": 0
+    },
+    {
+      "id": 58,
+      "image_id": 77,
+      "category_id": 57,
+      "bbox": [
+        583,
+        778,
+        255,
+        110
+      ],
+      "area": 28050,
+      "iscrowd": 0
+    },
+    {
+      "id": 59,
+      "image_id": 78,
+      "category_id": 60,
+      "bbox": [
+        1285,
+        880,
+        270,
+        110
+      ],
+      "area": 29700,
+      "iscrowd": 0
+    },
+    {
+      "id": 60,
+      "image_id": 78,
+      "category_id": 58,
+      "bbox": [
+        505,
+        272,
+        220,
+        98
+      ],
+      "area": 21560,
+      "iscrowd": 0
+    },
+    {
+      "id": 61,
+      "image_id": 78,
+      "category_id": 59,
+      "bbox": [
+        90,
+        438,
+        647,
+        184
+      ],
+      "area": 119048,
+      "iscrowd": 0
+    },
+    {
+      "id": 62,
+      "image_id": 81,
+      "category_id": 61,
+      "bbox": [
+        147,
+        574,
+        166,
+        163
+      ],
+      "area": 27058,
+      "iscrowd": 0
+    },
+    {
+      "id": 63,
+      "image_id": 82,
+      "category_id": 62,
+      "bbox": [
+        611,
+        293,
+        1191,
+        288
+      ],
+      "area": 343008,
+      "iscrowd": 0
+    },
+    {
+      "id": 64,
+      "image_id": 83,
+      "category_id": 63,
+      "bbox": [
+        610,
+        289,
+        234,
+        292
+      ],
+      "area": 68328,
+      "iscrowd": 0
+    },
+    {
+      "id": 65,
+      "image_id": 83,
+      "category_id": 64,
+      "bbox": [
+        1522,
+        920,
+        320,
+        82
+      ],
+      "area": 26240,
+      "iscrowd": 0
+    },
+    {
+      "id": 66,
+      "image_id": 83,
+      "category_id": 65,
+      "bbox": [
+        1110,
+        920,
+        232,
+        74
+      ],
+      "area": 17168,
+      "iscrowd": 0
+    },
+    {
+      "id": 67,
+      "image_id": 80,
+      "category_id": 78,
+      "bbox": [
+        1682,
+        860,
+        210,
+        200
+      ],
+      "area": 42000,
+      "iscrowd": 0
+    },
+    {
+      "id": 68,
+      "image_id": 84,
+      "category_id": 66,
+      "bbox": [
+        189,
+        829,
+        231,
+        95
+      ],
+      "area": 21945,
+      "iscrowd": 0
+    },
+    {
+      "id": 69,
+      "image_id": 84,
+      "category_id": 69,
+      "bbox": [
+        418,
+        191,
+        130,
+        102
+      ],
+      "area": 13260,
+      "iscrowd": 0
+    },
+    {
+      "id": 70,
+      "image_id": 118,
+      "category_id": 68,
+      "bbox": [
+        1488,
+        335,
+        211,
+        105
+      ],
+      "area": 22155,
+      "iscrowd": 0
+    },
+    {
+      "id": 71,
+      "image_id": 119,
+      "category_id": 70,
+      "bbox": [
+        124,
+        461,
+        325,
+        139
+      ],
+      "area": 45175,
+      "iscrowd": 0
+    },
+    {
+      "id": 72,
+      "image_id": 85,
+      "category_id": 71,
+      "bbox": [
+        1230,
+        643,
+        516,
+        348
+      ],
+      "area": 179568,
+      "iscrowd": 0
+    },
+    {
+      "id": 73,
+      "image_id": 86,
+      "category_id": 72,
+      "bbox": [
+        828,
+        873,
+        273,
+        89
+      ],
+      "area": 24297,
+      "iscrowd": 0
+    },
+    {
+      "id": 74,
+      "image_id": 85,
+      "category_id": 73,
+      "bbox": [
+        933,
+        170,
+        256,
+        102
+      ],
+      "area": 26112,
+      "iscrowd": 0
+    },
+    {
+      "id": 75,
+      "image_id": 85,
+      "category_id": 74,
+      "bbox": [
+        1195,
+        172,
+        238,
+        98
+      ],
+      "area": 23324,
+      "iscrowd": 0
+    },
+    {
+      "id": 76,
+      "image_id": 85,
+      "category_id": 75,
+      "bbox": [
+        1444,
+        179,
+        256,
+        86
+      ],
+      "area": 22016,
+      "iscrowd": 0
+    },
+    {
+      "id": 77,
+      "image_id": 87,
+      "category_id": 76,
+      "bbox": [
+        1635,
+        711,
+        162,
+        162
+      ],
+      "area": 26244,
+      "iscrowd": 0
+    },
+    {
+      "id": 78,
+      "image_id": 88,
+      "category_id": 15,
+      "bbox": [
+        529,
+        444,
+        131,
+        114
+      ],
+      "area": 14934,
+      "iscrowd": 0
+    },
+    {
+      "id": 79,
+      "image_id": 89,
+      "category_id": 79,
+      "bbox": [
+        402,
+        956,
+        323,
+        91
+      ],
+      "area": 29393,
+      "iscrowd": 0
+    },
+    {
+      "id": 80,
+      "image_id": 89,
+      "category_id": 80,
+      "bbox": [
+        760,
+        953,
+        325,
+        93
+      ],
+      "area": 30225,
+      "iscrowd": 0
+    },
+    {
+      "id": 81,
+      "image_id": 89,
+      "category_id": 81,
+      "bbox": [
+        1116,
+        952,
+        337,
+        93
+      ],
+      "area": 31341,
+      "iscrowd": 0
+    },
+    {
+      "id": 82,
+      "image_id": 89,
+      "category_id": 82,
+      "bbox": [
+        1473,
+        948,
+        352,
+        99
+      ],
+      "area": 34848,
+      "iscrowd": 0
+    },
+    {
+      "id": 83,
+      "image_id": 90,
+      "category_id": 83,
+      "bbox": [
+        1800,
+        14,
+        107,
+        107
+      ],
+      "area": 11449,
+      "iscrowd": 0
+    },
+    {
+      "id": 84,
+      "image_id": 91,
+      "category_id": 84,
+      "bbox": [
+        276,
+        823,
+        202,
+        168
+      ],
+      "area": 33936,
+      "iscrowd": 0
+    },
+    {
+      "id": 85,
+      "image_id": 91,
+      "category_id": 86,
+      "bbox": [
+        267,
+        722,
+        77,
+        69
+      ],
+      "area": 5313,
+      "iscrowd": 0
+    },
+    {
+      "id": 86,
+      "image_id": 92,
+      "category_id": 85,
+      "bbox": [
+        909,
+        924,
+        277,
+        111
+      ],
+      "area": 30747,
+      "iscrowd": 0
+    },
+    {
+      "id": 87,
+      "image_id": 93,
+      "category_id": 87,
+      "bbox": [
+        1320,
+        706,
+        219,
+        85
+      ],
+      "area": 18615,
+      "iscrowd": 0
+    },
+    {
+      "id": 88,
+      "image_id": 100,
+      "category_id": 88,
+      "bbox": [
+        127,
+        219,
+        300,
+        180
+      ],
+      "area": 54000,
+      "iscrowd": 0
+    },
+    {
+      "id": 89,
+      "image_id": 95,
+      "category_id": 89,
+      "bbox": [
+        1621,
+        875,
+        252,
+        115
+      ],
+      "area": 28980,
+      "iscrowd": 0
+    },
+    {
+      "id": 90,
+      "image_id": 96,
+      "category_id": 90,
+      "bbox": [
+        1539,
+        175,
+        232,
+        95
+      ],
+      "area": 22040,
+      "iscrowd": 0
+    },
+    {
+      "id": 91,
+      "image_id": 96,
+      "category_id": 91,
+      "bbox": [
+        1533,
+        909,
+        244,
+        97
+      ],
+      "area": 23668,
+      "iscrowd": 0
+    },
+    {
+      "id": 92,
+      "image_id": 96,
+      "category_id": 92,
+      "bbox": [
+        465,
+        913,
+        303,
+        83
+      ],
+      "area": 25149,
+      "iscrowd": 0
+    },
+    {
+      "id": 93,
+      "image_id": 96,
+      "category_id": 93,
+      "bbox": [
+        96,
+        641,
+        317,
+        162
+      ],
+      "area": 51354,
+      "iscrowd": 0
+    },
+    {
+      "id": 94,
+      "image_id": 97,
+      "category_id": 94,
+      "bbox": [
+        837,
+        855,
+        251,
+        115
+      ],
+      "area": 28865,
+      "iscrowd": 0
+    },
+    {
+      "id": 95,
+      "image_id": 97,
+      "category_id": 95,
+      "bbox": [
+        651,
+        759,
+        79,
+        91
+      ],
+      "area": 7189,
+      "iscrowd": 0
+    },
+    {
+      "id": 96,
+      "image_id": 97,
+      "category_id": 96,
+      "bbox": [
+        1190,
+        768,
+        79,
+        77
+      ],
+      "area": 6083,
+      "iscrowd": 0
+    },
+    {
+      "id": 97,
+      "image_id": 98,
+      "category_id": 97,
+      "bbox": [
+        268,
+        875,
+        341,
+        99
+      ],
+      "area": 33759,
+      "iscrowd": 0
+    },
+    {
+      "id": 98,
+      "image_id": 98,
+      "category_id": 98,
+      "bbox": [
+        1332,
+        907,
+        315,
+        90
+      ],
+      "area": 28350,
+      "iscrowd": 0
+    },
+    {
+      "id": 99,
+      "image_id": 99,
+      "category_id": 99,
+      "bbox": [
+        94,
+        414,
+        315,
+        143
+      ],
+      "area": 45045,
+      "iscrowd": 0
+    },
+    {
+      "id": 100,
+      "image_id": 99,
+      "category_id": 100,
+      "bbox": [
+        1639,
+        345,
+        168,
+        82
+      ],
+      "area": 13776,
+      "iscrowd": 0
+    },
+    {
+      "id": 101,
+      "image_id": 99,
+      "category_id": 101,
+      "bbox": [
+        1534,
+        912,
+        236,
+        89
+      ],
+      "area": 21004,
+      "iscrowd": 0
+    },
+    {
+      "id": 102,
+      "image_id": 99,
+      "category_id": 102,
+      "bbox": [
+        454,
+        601,
+        309,
+        296
+      ],
+      "area": 91464,
+      "iscrowd": 0
+    },
+    {
+      "id": 103,
+      "image_id": 100,
+      "category_id": 103,
+      "bbox": [
+        131,
+        899,
+        146,
+        154
+      ],
+      "area": 22484,
+      "iscrowd": 0
+    },
+    {
+      "id": 104,
+      "image_id": 100,
+      "category_id": 104,
+      "bbox": [
+        312,
+        897,
+        171,
+        158
+      ],
+      "area": 27018,
+      "iscrowd": 0
+    },
+    {
+      "id": 105,
+      "image_id": 100,
+      "category_id": 105,
+      "bbox": [
+        1276,
+        903,
+        287,
+        155
+      ],
+      "area": 44485,
+      "iscrowd": 0
+    },
+    {
+      "id": 106,
+      "image_id": 100,
+      "category_id": 106,
+      "bbox": [
+        1577,
+        900,
+        279,
+        160
+      ],
+      "area": 44640,
+      "iscrowd": 0
+    },
+    {
+      "id": 107,
+      "image_id": 101,
+      "category_id": 107,
+      "bbox": [
+        116,
+        496,
+        317,
+        106
+      ],
+      "area": 33602,
+      "iscrowd": 0
+    },
+    {
+      "id": 108,
+      "image_id": 101,
+      "category_id": 108,
+      "bbox": [
+        1061,
+        903,
+        238,
+        85
+      ],
+      "area": 20230,
+      "iscrowd": 0
+    },
+    {
+      "id": 109,
+      "image_id": 102,
+      "category_id": 109,
+      "bbox": [
+        531,
+        287,
+        256,
+        301
+      ],
+      "area": 77056,
+      "iscrowd": 0
+    },
+    {
+      "id": 110,
+      "image_id": 103,
+      "category_id": 110,
+      "bbox": [
+        846,
+        796,
+        224,
+        101
+      ],
+      "area": 22624,
+      "iscrowd": 0
+    },
+    {
+      "id": 111,
+      "image_id": 104,
+      "category_id": 111,
+      "bbox": [
+        826,
+        787,
+        270,
+        117
+      ],
+      "area": 31590,
+      "iscrowd": 0
+    },
+    {
+      "id": 112,
+      "image_id": 105,
+      "category_id": 112,
+      "bbox": [
+        183,
+        271,
+        289,
+        352
+      ],
+      "area": 101728,
+      "iscrowd": 0
+    },
+    {
+      "id": 113,
+      "image_id": 106,
+      "category_id": 113,
+      "bbox": [
+        1324,
+        151,
+        198,
+        69
+      ],
+      "area": 13662,
+      "iscrowd": 0
+    },
+    {
+      "id": 114,
+      "image_id": 106,
+      "category_id": 114,
+      "bbox": [
+        1249,
+        876,
+        341,
+        94
+      ],
+      "area": 32054,
+      "iscrowd": 0
+    },
+    {
+      "id": 115,
+      "image_id": 107,
+      "category_id": 115,
+      "bbox": [
+        1139,
+        873,
+        262,
+        94
+      ],
+      "area": 24628,
+      "iscrowd": 0
+    },
+    {
+      "id": 116,
+      "image_id": 107,
+      "category_id": 117,
+      "bbox": [
+        1444,
+        871,
+        254,
+        98
+      ],
+      "area": 24892,
+      "iscrowd": 0
+    },
+    {
+      "id": 117,
+      "image_id": 107,
+      "category_id": 116,
+      "bbox": [
+        1734,
+        258,
+        94,
+        91
+      ],
+      "area": 8554,
+      "iscrowd": 0
+    },
+    {
+      "id": 118,
+      "image_id": 108,
+      "category_id": 121,
+      "bbox": [
+        251,
+        288,
+        212,
+        238
+      ],
+      "area": 50456,
+      "iscrowd": 0
+    },
+    {
+      "id": 119,
+      "image_id": 108,
+      "category_id": 119,
+      "bbox": [
+        1190,
+        896,
+        175,
+        115
+      ],
+      "area": 20125,
+      "iscrowd": 0
+    },
+    {
+      "id": 120,
+      "image_id": 108,
+      "category_id": 120,
+      "bbox": [
+        1323,
+        159,
+        263,
+        107
+      ],
+      "area": 28141,
+      "iscrowd": 0
+    },
+    {
+      "id": 121,
+      "image_id": 109,
+      "category_id": 118,
+      "bbox": [
+        236,
+        771,
+        223,
+        74
+      ],
+      "area": 16502,
+      "iscrowd": 0
+    },
+    {
+      "id": 122,
+      "image_id": 110,
+      "category_id": 122,
+      "bbox": [
+        849,
+        798,
+        218,
+        91
+      ],
+      "area": 19838,
+      "iscrowd": 0
+    },
+    {
+      "id": 123,
+      "image_id": 110,
+      "category_id": 123,
+      "bbox": [
+        646,
+        708,
+        79,
+        79
+      ],
+      "area": 6241,
+      "iscrowd": 0
+    },
+    {
+      "id": 124,
+      "image_id": 110,
+      "category_id": 124,
+      "bbox": [
+        1180,
+        707,
+        95,
+        81
+      ],
+      "area": 7695,
+      "iscrowd": 0
+    },
+    {
+      "id": 125,
+      "image_id": 111,
+      "category_id": 125,
+      "bbox": [
+        1015,
+        774,
+        216,
+        90
+      ],
+      "area": 19440,
+      "iscrowd": 0
+    },
+    {
+      "id": 126,
+      "image_id": 112,
+      "category_id": 126,
+      "bbox": [
+        87,
+        316,
+        246,
+        138
+      ],
+      "area": 33948,
+      "iscrowd": 0
+    },
+    {
+      "id": 127,
+      "image_id": 112,
+      "category_id": 127,
+      "bbox": [
+        519,
+        913,
+        230,
+        85
+      ],
+      "area": 19550,
+      "iscrowd": 0
+    },
+    {
+      "id": 128,
+      "image_id": 113,
+      "category_id": 128,
+      "bbox": [
+        858,
+        493,
+        178,
+        62
+      ],
+      "area": 11036,
+      "iscrowd": 0
+    },
+    {
+      "id": 129,
+      "image_id": 114,
+      "category_id": 129,
+      "bbox": [
+        634,
+        837,
+        117,
+        109
+      ],
+      "area": 12753,
+      "iscrowd": 0
+    },
+    {
+      "id": 130,
+      "image_id": 114,
+      "category_id": 130,
+      "bbox": [
+        1526,
+        384,
+        216,
+        93
+      ],
+      "area": 20088,
+      "iscrowd": 0
+    },
+    {
+      "id": 131,
+      "image_id": 114,
+      "category_id": 131,
+      "bbox": [
+        1525,
+        517,
+        212,
+        99
+      ],
+      "area": 20988,
+      "iscrowd": 0
+    },
+    {
+      "id": 132,
+      "image_id": 114,
+      "category_id": 132,
+      "bbox": [
+        701,
+        247,
+        198,
+        90
+      ],
+      "area": 17820,
+      "iscrowd": 0
+    },
+    {
+      "id": 133,
+      "image_id": 115,
+      "category_id": 134,
+      "bbox": [
+        1414,
+        949,
+        243,
+        91
+      ],
+      "area": 22113,
+      "iscrowd": 0
+    },
+    {
+      "id": 134,
+      "image_id": 116,
+      "category_id": 133,
+      "bbox": [
+        199,
+        880,
+        227,
+        90
+      ],
+      "area": 20430,
+      "iscrowd": 0
+    },
+    {
+      "id": 135,
+      "image_id": 117,
+      "category_id": 136,
+      "bbox": [
+        481,
+        889,
+        317,
+        101
+      ],
+      "area": 32017,
+      "iscrowd": 0
+    },
+    {
+      "id": 136,
+      "image_id": 119,
+      "category_id": 135,
+      "bbox": [
+        642,
+        875,
+        215,
+        87
+      ],
+      "area": 18705,
+      "iscrowd": 0
+    },
+    {
+      "id": 137,
+      "image_id": 120,
+      "category_id": 137,
+      "bbox": [
+        1128,
+        168,
+        258,
+        109
+      ],
+      "area": 28122,
+      "iscrowd": 0
+    },
+    {
+      "id": 138,
+      "image_id": 121,
+      "category_id": 138,
+      "bbox": [
+        712,
+        434,
+        223,
+        90
+      ],
+      "area": 20070,
+      "iscrowd": 0
+    },
+    {
+      "id": 139,
+      "image_id": 121,
+      "category_id": 141,
+      "bbox": [
+        372,
+        287,
+        844,
+        79
+      ],
+      "area": 66676,
+      "iscrowd": 0
+    },
+    {
+      "id": 140,
+      "image_id": 121,
+      "category_id": 139,
+      "bbox": [
+        1228,
+        285,
+        218,
+        90
+      ],
+      "area": 19620,
+      "iscrowd": 0
+    },
+    {
+      "id": 141,
+      "image_id": 121,
+      "category_id": 140,
+      "bbox": [
+        1457,
+        291,
+        101,
+        81
+      ],
+      "area": 8181,
+      "iscrowd": 0
+    },
+    {
+      "id": 142,
+      "image_id": 122,
+      "category_id": 142,
+      "bbox": [
+        91,
+        778,
+        284,
+        269
+      ],
+      "area": 76396,
+      "iscrowd": 0
+    },
+    {
+      "id": 143,
+      "image_id": 122,
+      "category_id": 143,
+      "bbox": [
+        402,
+        953,
+        327,
+        86
+      ],
+      "area": 28122,
+      "iscrowd": 0
+    },
+    {
+      "id": 144,
+      "image_id": 122,
+      "category_id": 144,
+      "bbox": [
+        1603,
+        755,
+        208,
+        163
+      ],
+      "area": 33904,
+      "iscrowd": 0
+    },
+    {
+      "id": 145,
+      "image_id": 123,
+      "category_id": 145,
+      "bbox": [
+        95,
+        520,
+        291,
+        117
+      ],
+      "area": 34047,
+      "iscrowd": 0
+    },
+    {
+      "id": 146,
+      "image_id": 123,
+      "category_id": 146,
+      "bbox": [
+        1577,
+        337,
+        192,
+        81
+      ],
+      "area": 15552,
+      "iscrowd": 0
+    },
+    {
+      "id": 147,
+      "image_id": 124,
+      "category_id": 147,
+      "bbox": [
+        735,
+        820,
+        113,
+        113
+      ],
+      "area": 12769,
+      "iscrowd": 0
+    },
+    {
+      "id": 148,
+      "image_id": 125,
+      "category_id": 148,
+      "bbox": [
+        245,
+        276,
+        203,
+        254
+      ],
+      "area": 51562,
+      "iscrowd": 0
+    },
+    {
+      "id": 149,
+      "image_id": 125,
+      "category_id": 149,
+      "bbox": [
+        1356,
+        856,
+        263,
+        90
+      ],
+      "area": 23670,
+      "iscrowd": 0
+    },
+    {
+      "id": 150,
+      "image_id": 125,
+      "category_id": 150,
+      "bbox": [
+        1501,
+        703,
+        118,
+        98
+      ],
+      "area": 11564,
+      "iscrowd": 0
+    },
+    {
+      "id": 151,
+      "image_id": 126,
+      "category_id": 151,
+      "bbox": [
+        1112,
+        921,
+        231,
+        78
+      ],
+      "area": 18018,
+      "iscrowd": 0
+    },
+    {
+      "id": 152,
+      "image_id": 126,
+      "category_id": 152,
+      "bbox": [
+        615,
+        280,
+        219,
+        271
+      ],
+      "area": 59349,
+      "iscrowd": 0
+    },
+    {
+      "id": 153,
+      "image_id": 126,
+      "category_id": 153,
+      "bbox": [
+        1529,
+        921,
+        305,
+        70
+      ],
+      "area": 21350,
+      "iscrowd": 0
+    },
+    {
+      "id": 154,
+      "image_id": 127,
+      "category_id": 154,
+      "bbox": [
+        1458,
+        651,
+        293,
+        284
+      ],
+      "area": 83212,
+      "iscrowd": 0
+    },
+    {
+      "id": 155,
+      "image_id": 127,
+      "category_id": 155,
+      "bbox": [
+        631,
+        845,
+        670,
+        148
+      ],
+      "area": 99160,
+      "iscrowd": 0
+    },
+    {
+      "id": 156,
+      "image_id": 127,
+      "category_id": 156,
+      "bbox": [
+        1837,
+        14,
+        73,
+        73
+      ],
+      "area": 5329,
+      "iscrowd": 0
+    },
+    {
+      "id": 157,
+      "image_id": 128,
+      "category_id": 157,
+      "bbox": [
+        856,
+        905,
+        214,
+        93
+      ],
+      "area": 19902,
+      "iscrowd": 0
+    },
+    {
+      "id": 158,
+      "image_id": 129,
+      "category_id": 158,
+      "bbox": [
+        873,
+        836,
+        183,
+        58
+      ],
+      "area": 10614,
+      "iscrowd": 0
+    },
+    {
+      "id": 159,
+      "image_id": 130,
+      "category_id": 159,
+      "bbox": [
+        79,
+        728,
+        126,
+        143
+      ],
+      "area": 18018,
+      "iscrowd": 0
+    },
+    {
+      "id": 160,
+      "image_id": 131,
+      "category_id": 160,
+      "bbox": [
+        60,
+        159,
+        279,
+        270
+      ],
+      "area": 75330,
+      "iscrowd": 0
+    },
+    {
+      "id": 161,
+      "image_id": 132,
+      "category_id": 161,
+      "bbox": [
+        200,
+        559,
+        289,
+        135
+      ],
+      "area": 39015,
+      "iscrowd": 0
+    },
+    {
+      "id": 162,
+      "image_id": 133,
+      "category_id": 162,
+      "bbox": [
+        828,
+        885,
+        277,
+        99
+      ],
+      "area": 27423,
+      "iscrowd": 0
+    },
+    {
+      "id": 163,
+      "image_id": 134,
+      "category_id": 163,
+      "bbox": [
+        88,
+        798,
+        277,
+        244
+      ],
+      "area": 67588,
+      "iscrowd": 0
+    },
+    {
+      "id": 164,
+      "image_id": 134,
+      "category_id": 164,
+      "bbox": [
+        400,
+        952,
+        341,
+        91
+      ],
+      "area": 31031,
+      "iscrowd": 0
+    },
+    {
+      "id": 165,
+      "image_id": 134,
+      "category_id": 165,
+      "bbox": [
+        1390,
+        406,
+        464,
+        90
+      ],
+      "area": 41760,
+      "iscrowd": 0
+    },
+    {
+      "id": 166,
+      "image_id": 135,
+      "category_id": 166,
+      "bbox": [
+        44,
+        325,
+        140,
+        175
+      ],
+      "area": 24500,
+      "iscrowd": 0
+    },
+    {
+      "id": 167,
+      "image_id": 136,
+      "category_id": 167,
+      "bbox": [
+        808,
+        956,
+        313,
+        93
+      ],
+      "area": 29109,
+      "iscrowd": 0
+    },
+    {
+      "id": 168,
+      "image_id": 137,
+      "category_id": 168,
+      "bbox": [
+        1515,
+        188,
+        244,
+        93
+      ],
+      "area": 22692,
+      "iscrowd": 0
+    },
+    {
+      "id": 169,
+      "image_id": 138,
+      "category_id": 169,
+      "bbox": [
+        1441,
+        397,
+        277,
+        102
+      ],
+      "area": 28254,
+      "iscrowd": 0
+    },
+    {
+      "id": 170,
+      "image_id": 139,
+      "category_id": 170,
+      "bbox": [
+        98,
+        528,
+        279,
+        127
+      ],
+      "area": 35433,
+      "iscrowd": 0
+    },
+    {
+      "id": 171,
+      "image_id": 139,
+      "category_id": 171,
+      "bbox": [
+        495,
+        871,
+        388,
+        75
+      ],
+      "area": 29100,
+      "iscrowd": 0
+    },
+    {
+      "id": 172,
+      "image_id": 139,
+      "category_id": 172,
+      "bbox": [
+        1386,
+        875,
+        412,
+        70
+      ],
+      "area": 28840,
+      "iscrowd": 0
+    },
+    {
+      "id": 173,
+      "image_id": 139,
+      "category_id": 173,
+      "bbox": [
+        922,
+        383,
+        347,
+        117
+      ],
+      "area": 40599,
+      "iscrowd": 0
+    },
+    {
+      "id": 174,
+      "image_id": 139,
+      "category_id": 174,
+      "bbox": [
+        789,
+        590,
+        95,
+        93
+      ],
+      "area": 8835,
+      "iscrowd": 0
+    },
+    {
+      "id": 175,
+      "image_id": 139,
+      "category_id": 175,
+      "bbox": [
+        1687,
+        587,
+        109,
+        95
+      ],
+      "area": 10355,
+      "iscrowd": 0
+    },
+    {
+      "id": 176,
+      "image_id": 140,
+      "category_id": 176,
+      "bbox": [
+        692,
+        520,
+        240,
+        81
+      ],
+      "area": 19440,
+      "iscrowd": 0
+    },
+    {
+      "id": 177,
+      "image_id": 141,
+      "category_id": 177,
+      "bbox": [
+        588,
+        829,
+        222,
+        81
+      ],
+      "area": 17982,
+      "iscrowd": 0
+    },
+    {
+      "id": 178,
+      "image_id": 142,
+      "category_id": 178,
+      "bbox": [
+        545,
+        520,
+        250,
+        85
+      ],
+      "area": 21250,
+      "iscrowd": 0
+    },
+    {
+      "id": 179,
+      "image_id": 142,
+      "category_id": 179,
+      "bbox": [
+        826,
+        521,
+        243,
+        79
+      ],
+      "area": 19197,
+      "iscrowd": 0
+    },
+    {
+      "id": 180,
+      "image_id": 135,
+      "category_id": 180,
+      "bbox": [
+        1400,
+        625,
+        335,
+        311
+      ],
+      "area": 104185,
+      "iscrowd": 0
+    },
+    {
+      "id": 181,
+      "image_id": 143,
+      "category_id": 181,
+      "bbox": [
+        755,
+        330,
+        150,
+        165
+      ],
+      "area": 24750,
+      "iscrowd": 0
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "跳过剧情",
+      "supercategory": ""
+    },
+    {
+      "id": 2,
+      "name": "关闭公告",
+      "supercategory": ""
+    },
+    {
+      "id": 3,
+      "name": "礼物_退出动物界面",
+      "supercategory": ""
+    },
+    {
+      "id": 4,
+      "name": "跳过剧情_未勾选不再显示",
+      "supercategory": ""
+    },
+    {
+      "id": 5,
+      "name": "加速_确定加速建造建筑",
+      "supercategory": ""
+    },
+    {
+      "id": 6,
+      "name": "跳过剧情_确定本次登陆不再显示",
+      "supercategory": ""
+    },
+    {
+      "id": 7,
+      "name": "仓库_移除废墟",
+      "supercategory": ""
+    },
+    {
+      "id": 8,
+      "name": "跳过剧情_已勾选不再显示",
+      "supercategory": ""
+    },
+    {
+      "id": 9,
+      "name": "加速_点击正在建造的建筑",
+      "supercategory": ""
+    },
+    {
+      "id": 10,
+      "name": "仓库_移除废墟完成",
+      "supercategory": ""
+    },
+    {
+      "id": 11,
+      "name": "农田_点击",
+      "supercategory": ""
+    },
+    {
+      "id": 12,
+      "name": "礼物_赠送礼物",
+      "supercategory": ""
+    },
+    {
+      "id": 13,
+      "name": "农田_点击小麦拖拽到空农田",
+      "supercategory": ""
+    },
+    {
+      "id": 14,
+      "name": "农田_空农田",
+      "supercategory": ""
+    },
+    {
+      "id": 15,
+      "name": "篝火晚会_点击打开篝火晚会",
+      "supercategory": ""
+    },
+    {
+      "id": 16,
+      "name": "仓库_点击修复废墟",
+      "supercategory": ""
+    },
+    {
+      "id": 17,
+      "name": "仓库_点击修复废墟2",
+      "supercategory": ""
+    },
+    {
+      "id": 18,
+      "name": "仓库_修复完成",
+      "supercategory": ""
+    },
+    {
+      "id": 19,
+      "name": "点击输入名字",
+      "supercategory": ""
+    },
+    {
+      "id": 20,
+      "name": "农田_点击小麦成熟的农田",
+      "supercategory": ""
+    },
+    {
+      "id": 21,
+      "name": "农田_点击拖拽镰刀到小麦成熟的农田上",
+      "supercategory": ""
+    },
+    {
+      "id": 22,
+      "name": "农田_小麦成熟的农田",
+      "supercategory": ""
+    },
+    {
+      "id": 23,
+      "name": "磨坊_修复",
+      "supercategory": ""
+    },
+    {
+      "id": 24,
+      "name": "已经输入名字",
+      "supercategory": ""
+    },
+    {
+      "id": 25,
+      "name": "确定名字",
+      "supercategory": ""
+    },
+    {
+      "id": 26,
+      "name": "磨坊_修复跳转",
+      "supercategory": ""
+    },
+    {
+      "id": 27,
+      "name": "磨坊_点击拖拽面粉到磨坊的栏位上",
+      "supercategory": ""
+    },
+    {
+      "id": 28,
+      "name": "磨坊_磨坊的栏位",
+      "supercategory": ""
+    },
+    {
+      "id": 29,
+      "name": "确定升至2级",
+      "supercategory": ""
+    },
+    {
+      "id": 30,
+      "name": "礼物_选择礼物",
+      "supercategory": ""
+    },
+    {
+      "id": 31,
+      "name": "任务完成_制作面包任务完成",
+      "supercategory": ""
+    },
+    {
+      "id": 32,
+      "name": "任务完成_领取制作面包任务奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 33,
+      "name": "礼物_确定赠送的礼物",
+      "supercategory": ""
+    },
+    {
+      "id": 34,
+      "name": "加速_点击加速",
+      "supercategory": ""
+    },
+    {
+      "id": 35,
+      "name": "点击磨坊废墟",
+      "supercategory": ""
+    },
+    {
+      "id": 36,
+      "name": "点击修复磨坊废墟",
+      "supercategory": ""
+    },
+    {
+      "id": 37,
+      "name": "点击修复磨坊废墟2",
+      "supercategory": ""
+    },
+    {
+      "id": 38,
+      "name": "点击磨坊修复完成",
+      "supercategory": ""
+    },
+    {
+      "id": 39,
+      "name": "跳过剧情_取消跳过",
+      "supercategory": ""
+    },
+    {
+      "id": 40,
+      "name": "制作面粉",
+      "supercategory": ""
+    },
+    {
+      "id": 41,
+      "name": "制作面粉跳转",
+      "supercategory": ""
+    },
+    {
+      "id": 42,
+      "name": "关闭玩法说明",
+      "supercategory": ""
+    },
+    {
+      "id": 43,
+      "name": "跳过剧情_确定跳过",
+      "supercategory": ""
+    },
+    {
+      "id": 44,
+      "name": "点击拖拽面包到烘焙店的栏位上",
+      "supercategory": ""
+    },
+    {
+      "id": 45,
+      "name": "休息_休息到明天",
+      "supercategory": ""
+    },
+    {
+      "id": 46,
+      "name": "修复烘焙店",
+      "supercategory": ""
+    },
+    {
+      "id": 47,
+      "name": "修复烘焙店跳转",
+      "supercategory": ""
+    },
+    {
+      "id": 48,
+      "name": "点击修复烘焙店废墟",
+      "supercategory": ""
+    },
+    {
+      "id": 49,
+      "name": "点击修复烘焙店废墟2",
+      "supercategory": ""
+    },
+    {
+      "id": 50,
+      "name": "点击烘焙店修复完成",
+      "supercategory": ""
+    },
+    {
+      "id": 51,
+      "name": "蒙布朗加入",
+      "supercategory": ""
+    },
+    {
+      "id": 52,
+      "name": "跳过剧情12",
+      "supercategory": ""
+    },
+    {
+      "id": 53,
+      "name": "制作面包",
+      "supercategory": ""
+    },
+    {
+      "id": 54,
+      "name": "制作面包跳转",
+      "supercategory": ""
+    },
+    {
+      "id": 55,
+      "name": "烘焙店的栏位",
+      "supercategory": ""
+    },
+    {
+      "id": 56,
+      "name": "休息_确定休息",
+      "supercategory": ""
+    },
+    {
+      "id": 57,
+      "name": "休息_取消休息",
+      "supercategory": ""
+    },
+    {
+      "id": 58,
+      "name": "订单_居民关系详情",
+      "supercategory": ""
+    },
+    {
+      "id": 59,
+      "name": "订单_订单可以交付",
+      "supercategory": ""
+    },
+    {
+      "id": 60,
+      "name": "订单_交付订单",
+      "supercategory": ""
+    },
+    {
+      "id": 61,
+      "name": "镇工所_添加动物",
+      "supercategory": ""
+    },
+    {
+      "id": 62,
+      "name": "镇工所_点击添加动物",
+      "supercategory": ""
+    },
+    {
+      "id": 63,
+      "name": "镇工所_已选择的动物",
+      "supercategory": ""
+    },
+    {
+      "id": 64,
+      "name": "镇工所_编队人数",
+      "supercategory": ""
+    },
+    {
+      "id": 65,
+      "name": "镇工所_保存选择的动物",
+      "supercategory": ""
+    },
+    {
+      "id": 66,
+      "name": "小岛指南_胖虎便签领取奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 67,
+      "name": "篝火晚会_举办晚会",
+      "supercategory": ""
+    },
+    {
+      "id": 68,
+      "name": "小岛指南_岛建日志任务跳转",
+      "supercategory": ""
+    },
+    {
+      "id": 69,
+      "name": "小岛指南_切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 70,
+      "name": "小岛指南_阶段小结切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 71,
+      "name": "成就_选择成就",
+      "supercategory": ""
+    },
+    {
+      "id": 72,
+      "name": "成就_领取奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 73,
+      "name": "成就_打开动物养成",
+      "supercategory": ""
+    },
+    {
+      "id": 74,
+      "name": "成就_打开小岛生活",
+      "supercategory": ""
+    },
+    {
+      "id": 75,
+      "name": "成就_打开交朋结友",
+      "supercategory": ""
+    },
+    {
+      "id": 76,
+      "name": "菜单_打开成就",
+      "supercategory": ""
+    },
+    {
+      "id": 77,
+      "name": "主界面_开始游戏",
+      "supercategory": ""
+    },
+    {
+      "id": 78,
+      "name": "菜单_打开菜单",
+      "supercategory": ""
+    },
+    {
+      "id": 79,
+      "name": "冒险_点击打开冒险奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 80,
+      "name": "冒险_点击打开冒险日常",
+      "supercategory": ""
+    },
+    {
+      "id": 81,
+      "name": "冒险_点击打开动物图鉴",
+      "supercategory": ""
+    },
+    {
+      "id": 82,
+      "name": "冒险_点击开始冒险",
+      "supercategory": ""
+    },
+    {
+      "id": 83,
+      "name": "冒险_点击返回小岛界面",
+      "supercategory": ""
+    },
+    {
+      "id": 84,
+      "name": "建造_点击选择建筑",
+      "supercategory": ""
+    },
+    {
+      "id": 85,
+      "name": "建造_确认建造",
+      "supercategory": ""
+    },
+    {
+      "id": 86,
+      "name": "建造_点击切换便签",
+      "supercategory": ""
+    },
+    {
+      "id": 87,
+      "name": "心愿栏_心愿跳转",
+      "supercategory": ""
+    },
+    {
+      "id": 88,
+      "name": "许愿_点击切换许愿主题卡池",
+      "supercategory": ""
+    },
+    {
+      "id": 89,
+      "name": "码头_全部放置",
+      "supercategory": ""
+    },
+    {
+      "id": 90,
+      "name": "海岛绮遇_点击打开购买等级",
+      "supercategory": ""
+    },
+    {
+      "id": 91,
+      "name": "海岛绮遇_点击领取奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 92,
+      "name": "海岛绮遇_点击打开潮汐之诺",
+      "supercategory": ""
+    },
+    {
+      "id": 93,
+      "name": "海岛绮遇_点击打开任务",
+      "supercategory": ""
+    },
+    {
+      "id": 94,
+      "name": "海岛绮遇_点击购买等级",
+      "supercategory": ""
+    },
+    {
+      "id": 95,
+      "name": "海岛绮遇_点击减少购买等级",
+      "supercategory": ""
+    },
+    {
+      "id": 96,
+      "name": "海岛绮遇_点击增加购买等级",
+      "supercategory": ""
+    },
+    {
+      "id": 97,
+      "name": "海岛绮遇_点击购买潮汐之诺",
+      "supercategory": ""
+    },
+    {
+      "id": 98,
+      "name": "海岛绮遇_点击购买碧海之约",
+      "supercategory": ""
+    },
+    {
+      "id": 99,
+      "name": "海岛绮遇_点击打开奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 100,
+      "name": "海岛绮遇_点击领取经验",
+      "supercategory": ""
+    },
+    {
+      "id": 101,
+      "name": "海岛绮遇_点击领取所有经验",
+      "supercategory": ""
+    },
+    {
+      "id": 102,
+      "name": "海岛绮遇_点击打开本期任务",
+      "supercategory": ""
+    },
+    {
+      "id": 103,
+      "name": "许愿_点击打开详情",
+      "supercategory": ""
+    },
+    {
+      "id": 104,
+      "name": "许愿_点击打开记录",
+      "supercategory": ""
+    },
+    {
+      "id": 105,
+      "name": "许愿_点击许愿1次",
+      "supercategory": ""
+    },
+    {
+      "id": 106,
+      "name": "许愿_点击许愿10次",
+      "supercategory": ""
+    },
+    {
+      "id": 107,
+      "name": "商店_切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 108,
+      "name": "商店_购买月卡",
+      "supercategory": ""
+    },
+    {
+      "id": 109,
+      "name": "商店_点击要购买的商品",
+      "supercategory": ""
+    },
+    {
+      "id": 110,
+      "name": "商店_确认购买",
+      "supercategory": ""
+    },
+    {
+      "id": 111,
+      "name": "商店_购买成功",
+      "supercategory": ""
+    },
+    {
+      "id": 112,
+      "name": "动物图鉴_点击选择动物",
+      "supercategory": ""
+    },
+    {
+      "id": 113,
+      "name": "动物图鉴_点击切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 114,
+      "name": "动物图鉴_升级动物",
+      "supercategory": ""
+    },
+    {
+      "id": 115,
+      "name": "动物图鉴_自动添加升级材料",
+      "supercategory": ""
+    },
+    {
+      "id": 116,
+      "name": "动物图鉴_退出升级",
+      "supercategory": ""
+    },
+    {
+      "id": 117,
+      "name": "动物图鉴_确认升级",
+      "supercategory": ""
+    },
+    {
+      "id": 118,
+      "name": "仓库_出售产品",
+      "supercategory": ""
+    },
+    {
+      "id": 119,
+      "name": "仓库_升级仓库",
+      "supercategory": ""
+    },
+    {
+      "id": 120,
+      "name": "仓库_切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 121,
+      "name": "仓库_选择出售产品",
+      "supercategory": ""
+    },
+    {
+      "id": 122,
+      "name": "仓库_确认出售",
+      "supercategory": ""
+    },
+    {
+      "id": 123,
+      "name": "仓库_减少出售数量",
+      "supercategory": ""
+    },
+    {
+      "id": 124,
+      "name": "仓库_增加出售数量",
+      "supercategory": ""
+    },
+    {
+      "id": 125,
+      "name": "仓库_确认升级仓库",
+      "supercategory": ""
+    },
+    {
+      "id": 126,
+      "name": "活动_切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 127,
+      "name": "活动_跳转页面",
+      "supercategory": ""
+    },
+    {
+      "id": 128,
+      "name": "活动_签到",
+      "supercategory": ""
+    },
+    {
+      "id": 129,
+      "name": "活动_领取活跃度奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 130,
+      "name": "活动_领取奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 131,
+      "name": "活动_任务跳转",
+      "supercategory": ""
+    },
+    {
+      "id": 132,
+      "name": "活动_登岛指引切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 133,
+      "name": "小岛学社_升级建筑",
+      "supercategory": ""
+    },
+    {
+      "id": 134,
+      "name": "活动_跳转到冒险",
+      "supercategory": ""
+    },
+    {
+      "id": 135,
+      "name": "小岛指南_阶段小结领取奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 136,
+      "name": "小岛学社_升级生产效率",
+      "supercategory": ""
+    },
+    {
+      "id": 137,
+      "name": "好友_切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 138,
+      "name": "好友_申请好友",
+      "supercategory": ""
+    },
+    {
+      "id": 139,
+      "name": "好友_搜索玩家",
+      "supercategory": ""
+    },
+    {
+      "id": 140,
+      "name": "好友_刷新列表",
+      "supercategory": ""
+    },
+    {
+      "id": 141,
+      "name": "好友_输入玩家id",
+      "supercategory": ""
+    },
+    {
+      "id": 142,
+      "name": "运动会_打开荣誉大厅",
+      "supercategory": ""
+    },
+    {
+      "id": 143,
+      "name": "运动会_切换界面",
+      "supercategory": ""
+    },
+    {
+      "id": 144,
+      "name": "运动会_打开挂机奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 145,
+      "name": "运动会_荣誉大厅切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 146,
+      "name": "运动会_荣誉大厅领取奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 147,
+      "name": "运动会_荣誉大厅领取进度奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 148,
+      "name": "运动会_添加动物",
+      "supercategory": ""
+    },
+    {
+      "id": 149,
+      "name": "运动会_开始比赛",
+      "supercategory": ""
+    },
+    {
+      "id": 150,
+      "name": "运动会_刷新对手",
+      "supercategory": ""
+    },
+    {
+      "id": 151,
+      "name": "运动会_保存选择的动物",
+      "supercategory": ""
+    },
+    {
+      "id": 152,
+      "name": "运动会_点击选择动物",
+      "supercategory": ""
+    },
+    {
+      "id": 153,
+      "name": "运动会_选择动物上限",
+      "supercategory": ""
+    },
+    {
+      "id": 154,
+      "name": "运动会_持续点击让动物跑步",
+      "supercategory": ""
+    },
+    {
+      "id": 155,
+      "name": "运动会_运动速率",
+      "supercategory": ""
+    },
+    {
+      "id": 156,
+      "name": "运动会_跳过",
+      "supercategory": ""
+    },
+    {
+      "id": 157,
+      "name": "运动会_继续结算",
+      "supercategory": ""
+    },
+    {
+      "id": 158,
+      "name": "运动会_点击继续",
+      "supercategory": ""
+    },
+    {
+      "id": 159,
+      "name": "生产积分_领取进度奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 160,
+      "name": "博物馆_切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 161,
+      "name": "博物馆_选择化石",
+      "supercategory": ""
+    },
+    {
+      "id": 162,
+      "name": "图鉴奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 163,
+      "name": "钓鱼_钓鱼大师",
+      "supercategory": ""
+    },
+    {
+      "id": 164,
+      "name": "钓鱼_切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 165,
+      "name": "钓鱼_钓鱼图鉴",
+      "supercategory": ""
+    },
+    {
+      "id": 166,
+      "name": "钓鱼_主界面切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 167,
+      "name": "钓鱼_钓鱼图鉴奖励",
+      "supercategory": ""
+    },
+    {
+      "id": 168,
+      "name": "钓鱼_仓库切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 169,
+      "name": "钓鱼_挑战",
+      "supercategory": ""
+    },
+    {
+      "id": 170,
+      "name": "钓鱼_道具切换页面",
+      "supercategory": ""
+    },
+    {
+      "id": 171,
+      "name": "钓鱼_升级钓竿",
+      "supercategory": ""
+    },
+    {
+      "id": 172,
+      "name": "钓鱼_升级鱼线",
+      "supercategory": ""
+    },
+    {
+      "id": 173,
+      "name": "钓鱼_添加鱼竿组件",
+      "supercategory": ""
+    },
+    {
+      "id": 174,
+      "name": "钓鱼_切换鱼竿",
+      "supercategory": ""
+    },
+    {
+      "id": 175,
+      "name": "钓鱼_切换鱼线",
+      "supercategory": ""
+    },
+    {
+      "id": 176,
+      "name": "钓鱼_购买船只",
+      "supercategory": ""
+    },
+    {
+      "id": 177,
+      "name": "钓鱼_解锁动物协助栏位",
+      "supercategory": ""
+    },
+    {
+      "id": 178,
+      "name": "钓鱼_购买道具",
+      "supercategory": ""
+    },
+    {
+      "id": 179,
+      "name": "钓鱼_装备道具",
+      "supercategory": ""
+    },
+    {
+      "id": 180,
+      "name": "钓鱼_钓鱼按钮",
+      "supercategory": ""
+    },
+    {
+      "id": 181,
+      "name": "开拓地块_点击废墟地块",
+      "supercategory": ""
+    }
+  ]
+}

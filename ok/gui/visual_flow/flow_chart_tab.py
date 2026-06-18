@@ -3,17 +3,19 @@ import json
 import os
 import uuid
 
-from PySide6.QtCore import QTimer, Qt
+from PySide6.QtCore import QEvent, QTimer, Qt
 from PySide6.QtWidgets import (
+    QHBoxLayout,
     QListWidget,
     QListWidgetItem,
     QSizePolicy,
     QSplitter,
+    QWidget,
 )
-from qfluentwidgets import BodyLabel, MessageBox
+from qfluentwidgets import BodyLabel, FluentIcon, MessageBox, ToolButton
 
 from ok import og
-from ok.feature.VisualRuleTemplate import template_names_with_visual_rules
+from ok.feature.TemplateRef import template_choice_refs_from_names, visual_rule_template_names_from_samples
 from ok.gui.Communicate import communicate
 from ok.gui.visual_flow.flow_chart_view import FlowChartView
 from ok.gui.visual_flow.flow_data import FlowChartFlowData
@@ -22,14 +24,18 @@ from ok.gui.visual_flow.node_editor_model import (
     flow_chart_param_specs_for_node,
 )
 from ok.gui.visual_flow.node_editor_widgets import (
+    NodeTypeDropdown,
     flow_chart_node_type_specs,
 )
 from ok.gui.visual_flow.status_store import VisualFlowStatusStore
 from ok.gui.visual_flow.template_preview import primary_template_name, template_preview_grid_pixmap
 from ok.gui.visual_flow.visual_flow_editor_tab import VisualFlowEditorTab
 from ok.gui.visual_flow.visual_flow_property_panel import localize_choice_items
+from ok.gui.visual_flow.visual_flow_property_panel import vf_tr
+from ok.gui.visual_flow.visual_flow_property_panel import VisualFlowInfoDialog
 from ok.gui.visual_flow.visual_flow_property_panel import VisualFlowPropertyPanel
 from ok.task.visual_flow_types import FLOW_TYPE_BEHAVIOR_TREE, FLOW_TYPE_FLOW_CHART, VISUAL_FLOW_TYPE_KEY
+from ok.util.file import workspace_path_candidates
 from ok.util.logger import Logger
 
 
@@ -37,7 +43,8 @@ logger = Logger.get_logger(__name__)
 
 
 class FlowChartTab(VisualFlowEditorTab):
-    def __init__(self):
+    def __init__(self, embedded=False):
+        self.embedded = embedded
         super().__init__()
         self.flow_data = None
         self.selected_uid = None
@@ -51,7 +58,10 @@ class FlowChartTab(VisualFlowEditorTab):
         self.init_status_labels()
         self.init_content()
         self.connect_signals()
-        self.reload_file_list()
+        if self.embedded:
+            self.configure_embedded_mode()
+        else:
+            self.reload_file_list()
 
     def init_status_labels(self):
         self.error_label = BodyLabel("")
@@ -64,10 +74,14 @@ class FlowChartTab(VisualFlowEditorTab):
         self.splitter.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.file_list = QListWidget()
         self.graph_view = FlowChartView(self)
-        self.property_panel = VisualFlowPropertyPanel(selected_node_type_kwargs=flow_chart_node_type_specs())
+        self.property_panel = VisualFlowPropertyPanel(
+            selected_node_type_kwargs=flow_chart_node_type_specs(),
+            show_task_header=False,
+        )
         self.tree_name_edit = self.property_panel.task_name_edit
         self.tree_description_edit = self.property_panel.task_description_edit
         self.tree_visible_check = self.property_panel.visible_in_task_list_check
+        self.init_canvas_node_toolbar()
         self.node_name_edit = self.property_panel.node_name_edit
         self.node_enabled_check = self.property_panel.node_enabled_check
         self.node_type_combo = self.property_panel.node_type_combo
@@ -95,12 +109,91 @@ class FlowChartTab(VisualFlowEditorTab):
         self.splitter.addWidget(self.property_panel)
         self.splitter.setSizes([220, 760, 360])
         self.add_widget(self.splitter, 1)
+        QTimer.singleShot(0, self.position_canvas_node_toolbar)
+
+    def configure_embedded_mode(self):
+        self.file_list.hide()
+        for widget in [
+            self.new_button,
+            self.copy_button,
+            self.delete_button,
+            self.save_button,
+            self.refresh_button,
+            self.run_button,
+            self.stop_button,
+            self.info_button,
+        ]:
+            widget.hide()
+        self.splitter.setSizes([0, 780, 360])
+
+    def init_canvas_node_toolbar(self):
+        self.canvas_node_toolbar = QWidget(self.graph_view)
+        self.canvas_node_toolbar.setObjectName("flowChartCanvasNodeToolbar")
+        self.canvas_node_toolbar.setStyleSheet("""
+            QWidget#flowChartCanvasNodeToolbar {
+                background: rgba(32, 35, 39, 214);
+                border: 1px solid #4a4f57;
+                border-radius: 6px;
+            }
+        """)
+        toolbar_layout = QHBoxLayout(self.canvas_node_toolbar)
+        toolbar_layout.setContentsMargins(6, 6, 6, 6)
+        toolbar_layout.setSpacing(6)
+        self.new_node_type_combo = NodeTypeDropdown(vf_tr, **flow_chart_node_type_specs())
+        self.new_node_type_combo.setFixedWidth(150)
+        self.add_node_button = self.create_canvas_tool_button(FluentIcon.ADD, vf_tr("Add Node"))
+        self.copy_node_button = self.create_canvas_tool_button(FluentIcon.COPY, vf_tr("Copy Node"))
+        self.remove_node_button = self.create_canvas_tool_button(FluentIcon.REMOVE, vf_tr("Remove Node"))
+        for widget in [
+            self.new_node_type_combo,
+            self.add_node_button,
+            self.copy_node_button,
+            self.remove_node_button,
+        ]:
+            toolbar_layout.addWidget(widget)
+        self.canvas_node_toolbar.adjustSize()
+        self.canvas_node_toolbar.raise_()
+        self.graph_view.viewport().installEventFilter(self)
+        self.graph_view.horizontalScrollBar().valueChanged.connect(self.position_canvas_node_toolbar)
+        self.graph_view.verticalScrollBar().valueChanged.connect(self.position_canvas_node_toolbar)
+
+    def create_canvas_tool_button(self, icon, tooltip):
+        button = ToolButton(icon, self.canvas_node_toolbar)
+        button.setFixedSize(32, 32)
+        button.setToolTip(tooltip)
+        return button
+
+    def eventFilter(self, watched, event):
+        if (
+                hasattr(self, "graph_view")
+                and watched is self.graph_view.viewport()
+                and event.type() == QEvent.Resize
+        ):
+            self.position_canvas_node_toolbar()
+        return super().eventFilter(watched, event)
+
+    def position_canvas_node_toolbar(self):
+        if not hasattr(self, "canvas_node_toolbar"):
+            return
+        self.canvas_node_toolbar.adjustSize()
+        margin = 12
+        viewport_rect = self.graph_view.viewport().geometry()
+        x = max(
+            viewport_rect.left() + margin,
+            viewport_rect.right() - self.canvas_node_toolbar.width() - margin + 1,
+        )
+        y = viewport_rect.top() + margin
+        self.canvas_node_toolbar.move(x, y)
+        self.canvas_node_toolbar.raise_()
 
     def connect_signals(self):
         self.file_list.currentItemChanged.connect(self.load_selected_file)
         self.tree_name_edit.textChanged.connect(self.update_tree_header)
         self.tree_description_edit.textChanged.connect(self.update_tree_header)
         self.tree_visible_check.toggled.connect(self.update_tree_header)
+        self.add_node_button.clicked.connect(self.add_node)
+        self.copy_node_button.clicked.connect(self.copy_node)
+        self.remove_node_button.clicked.connect(self.remove_node)
         self.node_name_edit.textChanged.connect(self.update_selected_node_from_form)
         self.node_enabled_check.toggled.connect(self.update_selected_node_from_form)
         self.node_type_combo.currentNodeTypeChanged.connect(self.on_selected_node_type_changed)
@@ -149,12 +242,13 @@ class FlowChartTab(VisualFlowEditorTab):
 
     def template_choices(self):
         names = set()
+        rule_names = set()
         feature_set = getattr(getattr(og, "executor", None), "feature_set", None)
         if feature_set is not None:
+            names.update(getattr(feature_set, "feature_dict", {}).keys())
+            rule_names.update(getattr(feature_set, "visual_rule_dict", {}).keys())
             if hasattr(feature_set, "template_names"):
                 names.update(feature_set.template_names())
-            else:
-                names.update(getattr(feature_set, "feature_dict", {}).keys())
         try:
             from ok.gui.tasks.TemplateTab import load_coco
             coco_names = {
@@ -162,12 +256,15 @@ class FlowChartTab(VisualFlowEditorTab):
                 for category in load_coco().get("categories", [])
                 if category.get("name")
             }
-            names.update(template_names_with_visual_rules(coco_names))
+            names.update(coco_names)
+            rule_names.update(visual_rule_template_names_from_samples(coco_names))
         except Exception as exc:
             logger.error(f"Failed to load flow chart template choices: {exc}")
         for coco_path in self.template_coco_paths():
-            names.update(self.template_names_from_coco(coco_path))
-        return sorted(names)
+            coco_names = self.template_names_from_coco(coco_path)
+            names.update(coco_names)
+            rule_names.update(visual_rule_template_names_from_samples(coco_names))
+        return template_choice_refs_from_names(names, rule_names)
 
     def template_names_from_coco(self, coco_path):
         if not coco_path:
@@ -186,7 +283,7 @@ class FlowChartTab(VisualFlowEditorTab):
             for category in data.get("categories", [])
             if category.get("name")
         ]
-        return template_names_with_visual_rules(category_names)
+        return category_names
 
     def template_coco_paths(self):
         paths = []
@@ -214,17 +311,13 @@ class FlowChartTab(VisualFlowEditorTab):
             path = os.path.join(os.path.dirname(path), "coco_annotations.json")
         candidates = [path] if os.path.isabs(path) else []
         if not candidates:
-            bases = [os.getcwd()]
             config = getattr(og, "config", {}) if getattr(og, "config", None) else {}
-            for key in ("project_root", "resolved_working_directory"):
-                base = config.get(key)
-                if base and base not in bases:
-                    bases.append(base)
+            extra_bases = []
             if self.flow_data and self.flow_data.path:
                 flow_base = os.path.dirname(self.flow_data.path)
-                if flow_base not in bases:
-                    bases.append(flow_base)
-            candidates = [os.path.normpath(os.path.join(base, path)) for base in bases]
+                if flow_base not in extra_bases:
+                    extra_bases.append(flow_base)
+            candidates = workspace_path_candidates(path, config, extra_bases=extra_bases)
         return next((candidate for candidate in candidates if os.path.exists(candidate)), candidates[0] if candidates else path)
 
     def update_template_preview(self, node):
@@ -236,6 +329,8 @@ class FlowChartTab(VisualFlowEditorTab):
         self.property_panel.set_template_preview(pixmap, template_names)
 
     def reload_file_list(self):
+        if getattr(self, "embedded", False):
+            return
         selected = self.flow_data.path if self.flow_data else None
         self.file_list.blockSignals(True)
         self.file_list.clear()
@@ -296,6 +391,38 @@ class FlowChartTab(VisualFlowEditorTab):
         )
         self.apply_cached_node_statuses()
         self.update_run_buttons()
+        self.clear_visual_flow_history()
+
+    def capture_visual_flow_history_state(self):
+        if not self.flow_data:
+            return None
+        return {
+            "path": self.flow_data.path,
+            "data": copy.deepcopy(self.flow_data.data),
+            "selected_uid": self.selected_uid,
+        }
+
+    def restore_visual_flow_history_state(self, state):
+        if not self.flow_data or not state:
+            return
+        self.history_restoring = True
+        try:
+            self.flow_data.path = state.get("path")
+            self.flow_data.data = copy.deepcopy(state.get("data") or {})
+            self.flow_data.ensure_flow_type()
+            self.flow_data.rebuild_index()
+            selected_uid = state.get("selected_uid")
+            self.selected_uid = selected_uid if self.flow_data.node(selected_uid) else self.flow_data.default_selected_uid()
+            self.load_tree_form()
+            self.load_node_form()
+            self.graph_view.rebuild(self.flow_data, self.selected_uid)
+            self.apply_cached_node_statuses()
+            self.show_error("")
+        finally:
+            self.history_restoring = False
+
+    def commit_visual_flow_pending_edits(self):
+        return self.apply_selected_node_json()
 
     def on_node_status(self, task, event):
         visual_flow_type = event.get(VISUAL_FLOW_TYPE_KEY)
@@ -390,6 +517,10 @@ class FlowChartTab(VisualFlowEditorTab):
             self.show_error("Advanced JSON must be an object.")
             return False
         raw_node = node.to_dict()
+        normalized = copy.deepcopy(updated)
+        normalized["uid"] = normalized.get("uid") or raw_node.get("uid")
+        if raw_node != normalized:
+            self.record_visual_flow_history()
         old_uid = raw_node.get("uid")
         new_uid = updated.get("uid") or old_uid
         updated["uid"] = new_uid
@@ -432,6 +563,43 @@ class FlowChartTab(VisualFlowEditorTab):
         if self.updating_form or not self.flow_data:
             return
         header = self.property_panel.read_task_header()
+        if (
+                self.flow_data.name != header["name"]
+                or self.flow_data.description != header["description"]
+                or self.flow_data.visible_in_task_list != header["visible_in_task_list"]
+        ):
+            self.record_visual_flow_history()
+        self.flow_data.name = header["name"]
+        self.flow_data.description = header["description"]
+        self.flow_data.visible_in_task_list = header["visible_in_task_list"]
+
+    def show_visual_flow_info(self):
+        if not self.flow_data or self.is_current_visual_flow_busy():
+            return
+        if not self.apply_selected_node_json():
+            return
+        dialog = VisualFlowInfoDialog(
+            vf_tr("Flow Chart Info"),
+            self.flow_data.name,
+            self.flow_data.description,
+            self.flow_data.visible_in_task_list,
+            self.window(),
+        )
+        if not dialog.exec():
+            return
+        header = dialog.read_header()
+        if (
+                self.flow_data.name != header["name"]
+                or self.flow_data.description != header["description"]
+                or self.flow_data.visible_in_task_list != header["visible_in_task_list"]
+        ):
+            self.record_visual_flow_history()
+        self.property_panel.load_task_header(
+            header["name"],
+            header["description"],
+            header["visible_in_task_list"],
+            block_signals=True,
+        )
         self.flow_data.name = header["name"]
         self.flow_data.description = header["description"]
         self.flow_data.visible_in_task_list = header["visible_in_task_list"]
@@ -442,6 +610,10 @@ class FlowChartTab(VisualFlowEditorTab):
         node = self.flow_data.node(self.selected_uid)
         if not node:
             return
+        if getattr(self, "_skip_next_history_record", False):
+            self._skip_next_history_record = False
+        else:
+            self.record_visual_flow_history()
         raw_node = node.to_dict()
         header = self.property_panel.read_selected_node_header()
         raw_node["name"] = header["name"]
@@ -458,6 +630,75 @@ class FlowChartTab(VisualFlowEditorTab):
 
     def update_selected_node(self):
         self.update_selected_node_from_form()
+
+    def add_node(self):
+        if self.is_current_visual_flow_busy() or not self.flow_data:
+            return
+        if not self.apply_selected_node_json():
+            return
+        self.record_visual_flow_history()
+        node_type = self.new_node_type_combo.current_node_type() if self.new_node_type_combo else "wait"
+        new_node = self.default_node(node_type)
+        selected_uid = self.selected_uid
+        selected_node = self.flow_data.node(selected_uid) if selected_uid else None
+        if selected_node:
+            position = selected_node.to_dict().get("position") or {}
+            new_node["position"] = {
+                "x": int(position.get("x", 30) or 0) + 260,
+                "y": int(position.get("y", 140) or 0),
+            }
+        self.flow_data.data.setdefault("nodes", []).append(new_node)
+        if selected_uid:
+            self.flow_data.data.setdefault("edges", []).append({
+                "uid": str(uuid.uuid4()),
+                "from": selected_uid,
+                "to": new_node["uid"],
+            })
+        self.flow_data.rebuild_index()
+        self.selected_uid = new_node["uid"]
+        self.load_node_form()
+        self.graph_view.rebuild(self.flow_data, self.selected_uid)
+
+    def copy_node(self):
+        if self.is_current_visual_flow_busy() or not self.flow_data or not self.selected_uid:
+            return
+        if not self.apply_selected_node_json():
+            return
+        node = self.flow_data.node(self.selected_uid)
+        if not node:
+            return
+        self.record_visual_flow_history()
+        new_node = copy.deepcopy(node.to_dict())
+        new_node["uid"] = str(uuid.uuid4())
+        new_node["name"] = f"{new_node.get('name', new_node.get('type', 'node'))} Copy"
+        position = new_node.get("position") or {}
+        new_node["position"] = {
+            "x": int(position.get("x", 30) or 0) + 260,
+            "y": int(position.get("y", 140) or 0) + 40,
+        }
+        self.flow_data.data.setdefault("nodes", []).append(new_node)
+        self.flow_data.rebuild_index()
+        self.selected_uid = new_node["uid"]
+        self.load_node_form()
+        self.graph_view.rebuild(self.flow_data, self.selected_uid)
+
+    def remove_node(self):
+        if self.is_current_visual_flow_busy() or not self.flow_data or not self.selected_uid:
+            return
+        uid = self.selected_uid
+        nodes = self.flow_data.data.get("nodes") or []
+        if len(nodes) <= 1:
+            return
+        self.record_visual_flow_history()
+        self.flow_data.data["nodes"] = [node for node in nodes if node.get("uid") != uid]
+        self.flow_data.data["edges"] = [
+            edge for edge in self.flow_data.data.get("edges") or []
+            if edge.get("from") != uid and edge.get("to") != uid
+        ]
+        self.flow_data.rebuild_index()
+        self.selected_uid = self.flow_data.default_selected_uid()
+        self.load_node_form()
+        self.graph_view.rebuild(self.flow_data, self.selected_uid)
 
     def rebuild_param_form(self, node):
         registry = self.behavior_tree_registry()
@@ -476,6 +717,8 @@ class FlowChartTab(VisualFlowEditorTab):
         node = self.flow_data.node(self.selected_uid)
         if not node:
             return
+        self.record_visual_flow_history()
+        self._skip_next_history_record = True
         raw_node = node.to_dict()
         raw_node["type"] = node_type
         raw_node.setdefault("params", {})
@@ -674,6 +917,14 @@ class FlowChartTab(VisualFlowEditorTab):
         super().set_editor_enabled(enabled)
         self.property_panel.set_panel_editor_enabled(enabled)
         self.node_param_editor.set_widgets_enabled(enabled)
+        for widget in [
+            self.canvas_node_toolbar,
+            self.new_node_type_combo,
+            self.add_node_button,
+            self.copy_node_button,
+            self.remove_node_button,
+        ]:
+            widget.setEnabled(enabled)
 
     def select_path(self, path):
         norm_path = os.path.normpath(path)
@@ -707,6 +958,34 @@ class FlowChartTab(VisualFlowEditorTab):
             ],
             "edges": [],
         }
+
+    def default_node(self, node_type):
+        node_type = node_type or "wait"
+        spec = self.node_type_combo.spec_by_type(node_type) if self.node_type_combo else None
+        default_name = vf_tr(spec.label) if spec else node_type
+        node = {
+            "uid": str(uuid.uuid4()),
+            "type": node_type,
+            "name": default_name,
+            "position": {"x": 30, "y": 140},
+        }
+        if node_type in {"wait", "start"}:
+            node["params"] = {"seconds": 0} if node_type == "wait" else {}
+        elif node_type == "screenshot":
+            node["params"] = {"name": "flow_chart_screenshot"}
+        elif node_type in {"subtree", "run_behavior_tree"}:
+            choices = self.behavior_tree_choices()
+            node["params"] = {"tree_path": choices[0][1] if choices else ""}
+        elif node_type in {"subflow", "run_flow_chart"}:
+            choices = self.flow_chart_choices()
+            node["params"] = {"flow_path": choices[0][1] if choices else ""}
+        elif node_type == "condition":
+            node["params"] = {"condition": "templates_visible", "templates": []}
+        elif node_type == "action":
+            node["params"] = {"action": "click_template", "template": ""}
+        else:
+            node["params"] = {}
+        return node
 
     def regenerate_node_uids(self, data):
         uid_map = {}

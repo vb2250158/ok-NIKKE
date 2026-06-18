@@ -6,7 +6,9 @@ from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsRectItem
 
 from ok import og
+from ok.feature.TemplateRef import template_ref_name
 from ok.util.logger import Logger
+from ok.util.file import workspace_path_candidates
 
 logger = Logger.get_logger(__name__)
 
@@ -161,6 +163,11 @@ def _raw_node(node):
 
 
 def _append_template_name(names, value):
+    if isinstance(value, dict):
+        value = template_ref_name(value)
+        if value and value not in names:
+            names.append(value)
+        return
     if isinstance(value, str):
         value = value.strip()
         if value and value not in names:
@@ -215,15 +222,8 @@ def _append_path_candidate(paths, path):
 
 
 def _resolve_path_candidates(path):
-    if os.path.isabs(path):
-        return [path]
-    bases = [os.getcwd()]
     config = getattr(og, "config", {}) if getattr(og, "config", None) else {}
-    for key in ("project_root", "resolved_working_directory"):
-        base = config.get(key)
-        if base and base not in bases:
-            bases.append(base)
-    return [os.path.normpath(os.path.join(base, path)) for base in bases]
+    return workspace_path_candidates(path, config)
 
 
 def _template_pixmap_from_coco(coco_path, template_name):

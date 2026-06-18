@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QGraphicsTextItem,
     QGraphicsView,
     QLineEdit,
+    QPlainTextEdit,
     QTabWidget,
 )
 
@@ -39,6 +40,7 @@ from ok.gui.visual_flow.render_model import FlowChartRenderModel
 from ok.gui.visual_flow.visual_flow_tab import FLOW_TYPE_ROLE, PATH_ROLE, VisualFlowTab
 from ok.gui.visual_flow.visual_flow_editor_tab import VisualFlowEditorTab
 from ok.gui.visual_flow.visual_flow_property_panel import VisualFlowPropertyPanel
+from ok.gui.visual_flow.visual_flow_property_panel import VisualFlowInfoDialog
 from ok.task.behavior_tree import create_default_behavior_tree, default_behavior_tree_registry
 from ok.task.visual_flow_types import FLOW_TYPE_BEHAVIOR_TREE, FLOW_TYPE_FLOW_CHART, VISUAL_FLOW_TYPE_KEY
 
@@ -144,6 +146,179 @@ def test_visual_flow_editors_share_property_panel_class(tmp_path):
     assert isinstance(flow_chart_tab.property_panel, VisualFlowPropertyPanel)
 
 
+def test_visual_flow_task_info_is_not_in_right_property_panel(tmp_path):
+    app()
+    og.executor = SimpleNamespace(feature_set=None, current_task=None)
+    og.task_manager = DummyTaskManager(tmp_path)
+
+    behavior_tree_tab = BehaviorTreeTab()
+    flow_chart_tab = FlowChartTab()
+
+    assert behavior_tree_tab.property_scroll.task_form_widget.isHidden()
+    assert flow_chart_tab.property_panel.task_form_widget.isHidden()
+    assert behavior_tree_tab.info_button.text() == flow_chart_tab.info_button.text()
+    assert behavior_tree_tab.info_button.isEnabled()
+    assert flow_chart_tab.info_button.isEnabled()
+    assert behavior_tree_tab.property_scroll.new_node_type_combo is None
+    assert behavior_tree_tab.canvas_node_toolbar.parent() is behavior_tree_tab.graph_view
+    assert behavior_tree_tab.add_child_button.parent() is behavior_tree_tab.canvas_node_toolbar
+    assert flow_chart_tab.property_panel.new_node_type_combo is None
+    assert flow_chart_tab.canvas_node_toolbar.parent() is flow_chart_tab.graph_view
+    assert flow_chart_tab.add_node_button.parent() is flow_chart_tab.canvas_node_toolbar
+
+
+def test_visual_flow_info_dialog_uses_multiline_description():
+    app()
+    dialog = VisualFlowInfoDialog("Info", "Name", "第一行\n第二行", True)
+
+    assert isinstance(dialog.description_edit, QPlainTextEdit)
+    assert dialog.description_edit.toPlainText() == "第一行\n第二行"
+
+    dialog.description_edit.setPlainText("更新说明\n继续说明")
+
+    assert dialog.read_header()["description"] == "更新说明\n继续说明"
+
+
+def test_flow_chart_node_structure_actions_live_on_canvas_toolbar(tmp_path):
+    app()
+    og.executor = SimpleNamespace(feature_set=None, current_task=None)
+    og.task_manager = DummyTaskManager(tmp_path)
+    tab = FlowChartTab()
+    tab.create_flow()
+    first_uid = tab.selected_uid
+
+    tab.new_node_type_combo.set_current_node_type("wait")
+    tab.add_node()
+
+    assert tab.selected_uid != first_uid
+    assert len(tab.flow_data.data["nodes"]) == 2
+    assert tab.flow_data.data["edges"][-1]["from"] == first_uid
+    assert tab.flow_data.data["edges"][-1]["to"] == tab.selected_uid
+    assert tab.graph_view.node_items[tab.selected_uid].selected
+
+
+def test_flow_chart_canvas_toolbar_stays_fixed_when_view_scrolls_and_zooms(tmp_path):
+    app()
+    og.executor = SimpleNamespace(feature_set=None, current_task=None)
+    og.task_manager = DummyTaskManager(tmp_path)
+    tab = FlowChartTab()
+    tab.graph_view.resize(420, 320)
+    tab.graph_view.show()
+    tab.graph_view.scene_obj.setSceneRect(0, 0, 2000, 1800)
+    tab.position_canvas_node_toolbar()
+    before = tab.canvas_node_toolbar.geometry()
+
+    tab.graph_view.horizontalScrollBar().setValue(500)
+    tab.graph_view.verticalScrollBar().setValue(480)
+    tab.graph_view.scale(1.2, 1.2)
+    tab.graph_view.zoom = 1.2
+    tab.position_canvas_node_toolbar()
+
+    assert tab.canvas_node_toolbar.geometry().topLeft() == before.topLeft()
+    viewport_rect = tab.graph_view.viewport().geometry()
+    assert tab.canvas_node_toolbar.geometry().right() <= viewport_rect.right()
+
+
+def test_flow_chart_undo_redo_restores_node_structure_and_properties(tmp_path):
+    app()
+    og.executor = SimpleNamespace(feature_set=None, current_task=None)
+    og.task_manager = DummyTaskManager(tmp_path)
+    tab = FlowChartTab()
+    tab.create_flow()
+    first_uid = tab.selected_uid
+
+    tab.add_node()
+    added_uid = tab.selected_uid
+
+    tab.undo_visual_flow_edit()
+
+    assert [node["uid"] for node in tab.flow_data.data["nodes"]] == [first_uid]
+    assert tab.flow_data.data["edges"] == []
+    assert tab.selected_uid == first_uid
+
+    tab.redo_visual_flow_edit()
+
+    assert [node["uid"] for node in tab.flow_data.data["nodes"]] == [first_uid, added_uid]
+    assert tab.flow_data.data["edges"][-1]["to"] == added_uid
+    assert tab.selected_uid == added_uid
+
+    tab.node_name_edit.setText("可撤回节点")
+
+    assert tab.flow_data.node(added_uid).get("name") == "可撤回节点"
+
+    tab.undo_visual_flow_edit()
+
+    assert tab.flow_data.node(added_uid).get("name") != "可撤回节点"
+    assert tab.node_name_edit.text() != "可撤回节点"
+
+    tab.redo_visual_flow_edit()
+
+    assert tab.flow_data.node(added_uid).get("name") == "可撤回节点"
+    assert tab.node_name_edit.text() == "可撤回节点"
+
+
+def test_flow_chart_info_dialog_updates_task_header(tmp_path, monkeypatch):
+    app()
+    og.executor = SimpleNamespace(feature_set=None, current_task=None)
+    og.task_manager = DummyTaskManager(tmp_path)
+    tab = FlowChartTab()
+    tab.create_flow()
+
+    class FakeInfoDialog:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def exec(self):
+            return True
+
+        def read_header(self):
+            return {
+                "name": "弹窗流程图",
+                "description": "双击配置",
+                "visible_in_task_list": True,
+            }
+
+    monkeypatch.setattr("ok.gui.visual_flow.flow_chart_tab.VisualFlowInfoDialog", FakeInfoDialog)
+
+    tab.show_visual_flow_info()
+
+    assert tab.flow_data.name == "弹窗流程图"
+    assert tab.flow_data.description == "双击配置"
+    assert tab.flow_data.visible_in_task_list is True
+    assert tab.property_panel.task_name_edit.text() == "弹窗流程图"
+
+
+def test_behavior_tree_info_dialog_updates_task_header(tmp_path, monkeypatch):
+    app()
+    og.executor = SimpleNamespace(feature_set=None, current_task=None)
+    og.task_manager = DummyTaskManager(tmp_path)
+    tab = BehaviorTreeTab()
+    tab.create_tree()
+
+    class FakeInfoDialog:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def exec(self):
+            return True
+
+        def read_header(self):
+            return {
+                "name": "弹窗行为树",
+                "description": "右上角配置",
+                "visible_in_task_list": False,
+            }
+
+    monkeypatch.setattr("ok.gui.tasks.BehaviorTreeTab.VisualFlowInfoDialog", FakeInfoDialog)
+
+    tab.show_visual_flow_info()
+
+    assert tab.tree_data["name"] == "弹窗行为树"
+    assert tab.tree_data["description"] == "右上角配置"
+    assert tab.tree_data["visibleInTaskList"] is False
+    assert tab.property_scroll.task_name_edit.text() == "弹窗行为树"
+
+
 def test_visual_flow_editors_share_node_param_editor_module(tmp_path):
     app()
     og.executor = SimpleNamespace(feature_set=None, current_task=None)
@@ -233,6 +408,13 @@ def test_visual_flow_tab_uses_one_grouped_resource_list(tmp_path):
     assert tree_item.data(0, FLOW_TYPE_ROLE) == FLOW_TYPE_BEHAVIOR_TREE
     assert flow_item.data(0, PATH_ROLE).endswith("main_flow.json")
     assert tree_item.data(0, PATH_ROLE).endswith("child_tree.json")
+
+    tab.resource_tree.setCurrentItem(tree_item)
+    assert tab.editor_stack.currentWidget() is tab.behavior_tree_tab
+
+    flow_group = tab.resource_tree.topLevelItem(0)
+    tab.resource_tree.setCurrentItem(flow_group)
+    assert tab.editor_stack.currentWidget() is tab.flow_chart_tab
 
     tab.search_edit.setText("Tree")
     app().processEvents()
@@ -606,6 +788,51 @@ def test_flow_chart_action_node_uses_shared_template_param_editor(tmp_path):
     template_combo.setCurrentText("Confirm")
 
     assert data["nodes"][0]["params"]["template"] == "Confirm"
+
+
+def test_flow_chart_template_param_editor_preserves_visual_rule_template_ref(tmp_path):
+    app()
+    og.executor = SimpleNamespace(
+        feature_set=SimpleNamespace(
+            feature_dict={"Farm": object(), "Farm_1": object(), "Farm_2": object()},
+            visual_rule_dict={"Farm": object()},
+        ),
+        current_task=None,
+    )
+    og.task_manager = DummyTaskManager(tmp_path)
+    tab = FlowChartTab()
+    data = {
+        "schemaVersion": 1,
+        "visualFlowType": "flow_chart",
+        "uid": "flow",
+        "name": "流程图",
+        "nodes": [
+            {
+                "uid": "click-farm",
+                "type": "action",
+                "name": "点击农田",
+                "params": {
+                    "action": "click_template",
+                    "template": {"name": "Farm", "type": "rule"},
+                },
+            }
+        ],
+        "edges": [],
+    }
+
+    tab.set_flow_data(FlowChartFlowData(str(tmp_path / "flows" / "flow.json"), data))
+
+    _spec, template_combo = tab.node_param_widgets["template"]
+    assert template_combo.currentText() == "规则模板  Farm"
+    assert template_combo.findText("Farm") >= 0
+
+    template_combo.setCurrentText("Farm")
+
+    assert data["nodes"][0]["params"]["template"] == "Farm"
+
+    template_combo.setCurrentText("规则模板  Farm")
+
+    assert data["nodes"][0]["params"]["template"] == {"name": "Farm", "type": "rule"}
 
 
 def test_flow_chart_advanced_json_edits_whole_node_payload(tmp_path):

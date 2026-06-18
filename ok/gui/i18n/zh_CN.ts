@@ -3375,5 +3375,25 @@
             <source>Stop Task</source>
             <translation>停止任务</translation>
         </message>
+        <message>
+            <source>Info</source>
+            <translation>信息</translation>
+        </message>
+        <message>
+            <source>Visual Flow Info</source>
+            <translation>可视化流程信息</translation>
+        </message>
+        <message>
+            <source>Flow Chart Info</source>
+            <translation>流程图信息</translation>
+        </message>
+        <message>
+            <source>Behavior Tree Info</source>
+            <translation>行为树信息</translation>
+        </message>
+        <message>
+            <source>Add Node</source>
+            <translation>新增节点</translation>
+        </message>
     </context>
 </TS>

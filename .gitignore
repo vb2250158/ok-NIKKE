@@ -37,6 +37,10 @@ click_screenshots/
 ok_templates/*
 !ok_templates/bd2_*.png
 !ok_templates/coco_annotations.json
+# Per-project workspace
+panghu/
+_work/
+tmp_screenshot_test/
 ok_tasks/trees/behavior_tree_1.json
 configs_panghu_headless/BehaviorTreeTask_5c52a211_d33c_4432_a17e_3c93e4d22177.json
 build/

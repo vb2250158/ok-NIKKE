@@ -534,6 +534,10 @@ class FlowNodeItem(QGraphicsRectItem):
         if self.view.open_child_visual_flow(self.uid):
             event.accept()
             return
+        if hasattr(self.view.tab, "show_visual_flow_info"):
+            self.view.tab.show_visual_flow_info()
+            event.accept()
+            return
         super().mouseDoubleClickEvent(event)
 
     def set_selected(self, selected):
@@ -2447,6 +2451,14 @@ class FlowChartView(QGraphicsView):
             event.accept()
             return
         super().mouseReleaseEvent(event)
+
+    def mouseDoubleClickEvent(self, event):
+        if event.button() == Qt.LeftButton and self.node_uid_at(event.position().toPoint()) is None:
+            if hasattr(self.tab, "show_visual_flow_info"):
+                self.tab.show_visual_flow_info()
+                event.accept()
+                return
+        super().mouseDoubleClickEvent(event)
 
     def start_pan(self, event):
         self.pan_start_pos = event.position().toPoint()

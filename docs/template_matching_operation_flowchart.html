@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模板匹配 Level 1-30 流程预览</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --ink: #182231;
+      --muted: #607086;
+      --paper: #ffffff;
+      --line: #98a6b8;
+      --action: #2567c9;
+      --condition: #b46f18;
+      --subflow: #168878;
+      --disabled: #9aa6b2;
+      --screenshot: #7258c7;
+      --danger: #bc445d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #eaf2f4 0, var(--bg) 280px);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(1680px, calc(100vw - 34px));
+      margin: 0 auto;
+      padding: 28px 0 52px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3vw, 44px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .panel {
+      border: 1px solid #d7e0ea;
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 14px 34px rgba(24, 34, 49, 0.08);
+      overflow: hidden;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px;
+    }
+
+    .metric {
+      min-height: 68px;
+      padding: 10px 12px;
+      border: 1px solid #dbe4ee;
+      border-left: 6px solid var(--action);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+
+    .metric b {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .source {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      color: #31445b;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .source code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: #edf3f8;
+      font-family: Consolas, "Cascadia Mono", monospace;
+    }
+
+    .notice {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border: 1px solid #eed2a8;
+      border-left: 6px solid var(--condition);
+      border-radius: 8px;
+      background: #fff8ec;
+      color: #594327;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .overview-scroll {
+      overflow: auto;
+      background:
+        linear-gradient(#edf2f7 1px, transparent 1px),
+        linear-gradient(90deg, #edf2f7 1px, transparent 1px),
+        #fbfdff;
+      background-size: 36px 36px;
+    }
+
+    .overview-canvas {
+      position: relative;
+      width: 1360px;
+      height: 500px;
+    }
+
+    .overview-canvas svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .overview-edge {
+      fill: none;
+      stroke: #7f8fa3;
+      stroke-width: 2.4;
+      marker-end: url(#overview-arrow);
+    }
+
+    .overview-label {
+      fill: #46576d;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .fc-node {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 168px;
+      min-height: 78px;
+      padding: 10px 12px;
+      border: 2px solid var(--action);
+      background: #fff;
+      color: #172337;
+      text-align: center;
+      box-shadow: 0 10px 22px rgba(24, 34, 49, 0.08);
+    }
+
+    .fc-node b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .fc-node span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .fc-node.process { border-radius: 3px; }
+    .fc-node.terminator {
+      border-radius: 999px;
+      border-color: #51657d;
+      background: #f8fbfd;
+    }
+    .fc-node.subroutine {
+      border-color: var(--subflow);
+      border-left-width: 8px;
+      border-right-width: 8px;
+      border-radius: 3px;
+    }
+    .fc-node.guard {
+      border-color: var(--danger);
+      border-left-width: 8px;
+    }
+    .fc-node.disabled {
+      border-color: var(--disabled);
+      color: #536171;
+      opacity: 0.9;
+    }
+
+    .fc-node.decision {
+      width: 150px;
+      height: 150px;
+      min-height: 150px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .fc-node.decision .diamond {
+      position: absolute;
+      inset: 12px;
+      border: 2px solid var(--condition);
+      background: #fffaf0;
+      transform: rotate(45deg);
+      box-shadow: 0 10px 22px rgba(24, 34, 49, 0.08);
+    }
+
+    .fc-node.decision .content {
+      position: relative;
+      z-index: 1;
+      width: 108px;
+    }
+
+    .fc-shot {
+      width: 142px;
+      height: 42px;
+      margin: 6px auto 0;
+      border: 1px solid #d5e0ea;
+      border-radius: 3px;
+      object-fit: cover;
+      background: #e9eef4;
+    }
+
+    .stage {
+      margin-top: 16px;
+      border: 1px solid #d7e0ea;
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 14px 34px rgba(24, 34, 49, 0.08);
+      overflow: hidden;
+    }
+
+    .stage-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0;
+      padding: 13px 16px;
+      border-bottom: 1px solid #d7e0ea;
+      background: #f1f6fa;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .stage-title small {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .level-info {
+      margin: 0;
+      padding: 10px 16px;
+      border-bottom: 1px solid #e5ecf3;
+      color: #43546b;
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+      padding: 16px;
+      background:
+        linear-gradient(#edf2f7 1px, transparent 1px),
+        linear-gradient(90deg, #edf2f7 1px, transparent 1px),
+        #fbfdff;
+      background-size: 36px 36px;
+    }
+
+    .chart {
+      position: relative;
+      min-height: 340px;
+      overflow: auto;
+      background:
+        linear-gradient(#edf2f7 1px, transparent 1px),
+        linear-gradient(90deg, #edf2f7 1px, transparent 1px),
+        #fbfdff;
+      background-size: 36px 36px;
+    }
+
+    .chart svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .chart-edge {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 2.2;
+      marker-end: url(#arrow);
+    }
+
+    .chart .node {
+      position: absolute;
+      width: 252px;
+      min-height: 258px;
+      max-height: 258px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart .thumb {
+      height: 105px;
+      aspect-ratio: auto;
+      flex: 0 0 auto;
+    }
+
+    .chart .node-body {
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    .chart .templates {
+      display: -webkit-box;
+      min-height: 32px;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .chart .spec {
+      gap: 4px;
+    }
+
+    .chart .spec-row {
+      grid-template-columns: 54px minmax(0, 1fr);
+      padding: 4px 5px;
+      font-size: 10px;
+    }
+
+    .chart pre {
+      display: none;
+    }
+
+    .node {
+      min-width: 0;
+      border: 1px solid #cbd6e2;
+      border-left: 7px solid var(--action);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(24, 34, 49, 0.08);
+      overflow: hidden;
+    }
+
+    .node.condition { border-left-color: var(--condition); }
+    .node.flow_choice { border-left-color: var(--condition); }
+    .node.screenshot { border-left-color: var(--screenshot); }
+    .node.run_flow_chart,
+    .node.run_behavior_tree { border-left-color: var(--subflow); }
+    .node.disabled { border-left-color: var(--disabled); opacity: 0.84; }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-bottom: 1px solid #d7e0ea;
+      background: #e9eef4;
+    }
+
+    .thumb.missing {
+      display: grid;
+      place-items: center;
+      color: #69788e;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .node-body {
+      padding: 10px 12px 12px;
+    }
+
+    .head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .name {
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--action);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .condition .badge { background: var(--condition); }
+    .screenshot .badge { background: var(--screenshot); }
+    .run_flow_chart .badge,
+    .run_behavior_tree .badge { background: var(--subflow); }
+    .disabled .badge { background: var(--disabled); }
+
+    .templates {
+      margin: 0 0 8px;
+      color: #243449;
+      font-size: 12px;
+      font-weight: 760;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .spec {
+      display: grid;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 6px;
+      align-items: start;
+      padding: 5px 6px;
+      border: 1px solid #dde6ee;
+      border-radius: 7px;
+      background: #fbfdff;
+      font-size: 10.5px;
+      line-height: 1.28;
+    }
+
+    .spec-row b {
+      color: #425266;
+      font-weight: 900;
+    }
+
+    .spec-row span {
+      min-width: 0;
+      color: #223044;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    pre {
+      max-height: 185px;
+      margin: 8px 0 0;
+      padding: 7px 8px;
+      border-radius: 7px;
+      background: #111923;
+      color: #dce7f3;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 10.5px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      overflow: auto;
+    }
+
+    @media (max-width: 980px) {
+      main { width: min(100vw - 22px, 1680px); padding-top: 18px; }
+      .summary { grid-template-columns: 1fr 1fr; }
+      .flow { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>模板匹配 Level 1-30 运行流程图</h1>
+    <p class="lead">页面按真正执行顺序展示：外层运行守卫、预处理、等级流程、清任务子流程、订单升级子流程都来自项目 flow_chart JSON。</p>
+    <div id="app" class="notice">正在加载流程 JSON...</div>
+  </main>
+
+  <script>
+    const flowJsonUrl = "../panghu/ok_tasks/flows/template_matching_level1_30_flowchart.json";
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function nodeClass(node) {
+      return `${node.type || "unknown"} ${node.enabled === false ? "disabled" : ""}`;
+    }
+
+    function nodeBadge(node) {
+      if (node.enabled === false) return "占位";
+      if (node.type === "run_flow_chart") return "子流程";
+      if (node.type === "run_behavior_tree") return "行为树";
+      if (node.type === "flow_choice") return "分支";
+      if (node.type === "screenshot") return "截图";
+      if (node.type === "condition") return "条件";
+      return "动作";
+    }
+
+    function imageHtml(node) {
+      const image = node.visual && node.visual.sourceImage;
+      if (!image) return `<div class="thumb missing">无截图素材</div>`;
+      return `<img class="thumb" src="${escapeHtml(image)}" alt="${escapeHtml(node.name)}" loading="eager" decoding="sync">`;
+    }
+
+    function paramsSummary(node) {
+      const params = node.params || {};
+      if (node.type === "action") return `${params.action || ""} ${params.template || params.source_template || ""}`;
+      if (node.type === "condition") return `${params.condition || ""} ${params.template || ""}`;
+      if (node.type === "run_flow_chart") return params.flow_path || params.path || "";
+      if (node.type === "run_behavior_tree") return params.tree_path || params.path || "";
+      if (node.type === "screenshot") return params.name || "";
+      if (node.type === "flow_choice") return (node.branches || []).map(branch => branch.template || "default").join(" / ");
+      return JSON.stringify(params);
+    }
+
+    function edgeMap(edges) {
+      const map = new Map();
+      for (const edge of edges || []) {
+        if (!map.has(edge.from)) map.set(edge.from, []);
+        map.get(edge.from).push(edge.to);
+      }
+      return map;
+    }
+
+    function levelOf(node) {
+      return node.visual && Number(node.visual.level) || 0;
+    }
+
+    function renderNode(node, outgoing) {
+      const visual = node.visual || {};
+      const templates = visual.templates && visual.templates.length ? visual.templates.join(" / ") : "无模板";
+      const next = (outgoing.get(node.uid) || []).join(" / ") || "结束";
+      return `
+        <article class="node ${nodeClass(node)}">
+          ${imageHtml(node)}
+          <div class="node-body">
+            <div class="head">
+              <div class="name">${escapeHtml(node.name)}</div>
+              <div class="badge">${nodeBadge(node)}</div>
+            </div>
+            <p class="templates">${escapeHtml(templates)}</p>
+            <div class="spec">
+              <div class="spec-row"><b>UID</b><span>${escapeHtml(node.uid)}</span></div>
+              <div class="spec-row"><b>TYPE</b><span>${escapeHtml(node.type)}</span></div>
+              <div class="spec-row"><b>PARAMS</b><span>${escapeHtml(paramsSummary(node))}</span></div>
+              <div class="spec-row"><b>EDGE</b><span>${escapeHtml(node.uid + " -> " + next)}</span></div>
+              <div class="spec-row"><b>SOURCE</b><span>${escapeHtml(visual.taskEventId || visual.levelCfgSource || visual.note || "")}</span></div>
+            </div>
+            <pre>${escapeHtml(JSON.stringify(node, null, 2))}</pre>
+          </div>
+        </article>
+      `;
+    }
+
+    const nodeWidth = 252;
+    const nodeHeight = 258;
+    const chartPadding = 24;
+    const chartXScale = 1.08;
+    const chartYScale = 3.6;
+
+    function nodePosition(node, minX, minY) {
+      const pos = node.position || {};
+      return {
+        x: Math.round(((Number(pos.x) || 0) - minX) * chartXScale + chartPadding),
+        y: Math.round(((Number(pos.y) || 0) - minY) * chartYScale + chartPadding)
+      };
+    }
+
+    function renderChartNode(node, outgoing, minX, minY) {
+      const visual = node.visual || {};
+      const templates = visual.templates && visual.templates.length ? visual.templates.join(" / ") : "无模板";
+      const next = (outgoing.get(node.uid) || []).join(" / ") || "结束";
+      const pos = nodePosition(node, minX, minY);
+      return `
+        <article class="node ${nodeClass(node)}" style="left:${pos.x}px; top:${pos.y}px">
+          ${imageHtml(node)}
+          <div class="node-body">
+            <div class="head">
+              <div class="name">${escapeHtml(node.name)}</div>
+              <div class="badge">${nodeBadge(node)}</div>
+            </div>
+            <p class="templates">${escapeHtml(templates)}</p>
+            <div class="spec">
+              <div class="spec-row"><b>TYPE</b><span>${escapeHtml(node.type)}</span></div>
+              <div class="spec-row"><b>PARAMS</b><span>${escapeHtml(paramsSummary(node))}</span></div>
+              <div class="spec-row"><b>EDGE</b><span>${escapeHtml(next)}</span></div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function edgePath(from, to, minX, minY) {
+      const a = nodePosition(from, minX, minY);
+      const b = nodePosition(to, minX, minY);
+      const x1 = a.x + nodeWidth;
+      const y1 = a.y + nodeHeight / 2;
+      const x2 = b.x;
+      const y2 = b.y + nodeHeight / 2;
+      const midX = Math.max(x1 + 26, Math.round((x1 + x2) / 2));
+      if (x2 >= x1) {
+        return `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+      }
+      const loopX = Math.max(x1 + 36, a.x + nodeWidth + 70);
+      return `M ${x1} ${y1} C ${loopX} ${y1}, ${loopX} ${y2}, ${x2} ${y2}`;
+    }
+
+    function renderChart(nodes, edges) {
+      if (!nodes.length) return `<div class="flow"></div>`;
+      const nodeByUid = new Map(nodes.map(node => [node.uid, node]));
+      const xs = nodes.map(node => Number((node.position || {}).x) || 0);
+      const ys = nodes.map(node => Number((node.position || {}).y) || 0);
+      const minX = Math.min(...xs);
+      const minY = Math.min(...ys);
+      const maxX = Math.max(...xs.map(x => (x - minX) * chartXScale + chartPadding + nodeWidth + chartPadding));
+      const maxY = Math.max(...ys.map(y => (y - minY) * chartYScale + chartPadding + nodeHeight + chartPadding));
+      const localOutgoing = edgeMap(edges);
+      const edgeMarkup = (edges || [])
+        .filter(edge => nodeByUid.has(edge.from) && nodeByUid.has(edge.to))
+        .map(edge => {
+          const from = nodeByUid.get(edge.from);
+          const to = nodeByUid.get(edge.to);
+          return `<path class="chart-edge" d="${edgePath(from, to, minX, minY)}"></path>`;
+        })
+        .join("");
+      return `
+        <div class="chart" style="height:${maxY}px">
+          <svg width="${maxX}" height="${maxY}" viewBox="0 0 ${maxX} ${maxY}" aria-hidden="true">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#98a6b8"></path>
+              </marker>
+            </defs>
+            ${edgeMarkup}
+          </svg>
+          ${nodes.map(node => renderChartNode(node, localOutgoing, minX, minY)).join("")}
+        </div>
+      `;
+    }
+
+    function flattenEdgesForStage(nodes, outgoing) {
+      const uids = new Set(nodes.map(node => node.uid));
+      const edges = [];
+      for (const node of nodes) {
+        for (const target of outgoing.get(node.uid) || []) {
+          if (uids.has(target)) {
+            edges.push({ from: node.uid, to: target });
+          }
+        }
+      }
+      return edges;
+    }
+
+    function renderStage(title, nodes, outgoing, levelMeta) {
+      const enabled = nodes.filter(node => node.enabled !== false).length;
+      const placeholders = nodes.length - enabled;
+      const info = levelMeta
+        ? `LevelUpBehavior: ${levelMeta.levelUpBehavior || "无"}`
+        : "预处理与进入游戏流程";
+      return `
+        <section class="stage">
+          <h2 class="stage-title">
+            <span>${escapeHtml(title)}</span>
+            <small>${nodes.length} 节点 · ${placeholders} 占位</small>
+          </h2>
+          <p class="level-info">${escapeHtml(info)}</p>
+          ${renderChart(nodes, flattenEdgesForStage(nodes, outgoing))}
+        </section>
+      `;
+    }
+
+    function renderRuntimeModel(flow, subflows) {
+      const guards = (((flow.metadata || {}).runtimeGuards) || []).map(item => item.flow_path || item.path).filter(Boolean);
+      const hasClearTasks = subflows.some(item => item.path === "clear_tasks_until_empty_flowchart.json");
+      const hasFreshStart = subflows.some(item => item.path === "preflight_startup_flowchart.json");
+      function fcNode(cls, x, y, title, detail, image) {
+        const shot = image ? `<img class="fc-shot" src="${escapeHtml(image)}" alt="${escapeHtml(title)}">` : "";
+        if (cls.includes("decision")) {
+          return `
+            <div class="fc-node ${cls}" style="left:${x}px; top:${y}px">
+              <div class="diamond"></div>
+              <div class="content"><b>${escapeHtml(title)}</b><span>${escapeHtml(detail)}</span></div>
+            </div>
+          `;
+        }
+        return `
+          <div class="fc-node ${cls}" style="left:${x}px; top:${y}px">
+            <div><b>${escapeHtml(title)}</b><span>${escapeHtml(detail)}</span>${shot}</div>
+          </div>
+        `;
+      }
+      return `
+        <section class="stage">
+          <h2 class="stage-title">
+            <span>实际运行总流程</span>
+            <small>${guards.length} 守卫 · ${hasClearTasks ? "3级后清任务" : "未接清任务"}</small>
+          </h2>
+          <p class="level-info">任务列表只显示主流程；主任务属性里只有两个开关：删除存档、跳过剧情。删除存档默认关闭；跳过剧情关闭时，不点跳过按钮，持续点击屏幕中间推进剧情。</p>
+          <div class="overview-scroll">
+            <div class="overview-canvas">
+              <svg width="1360" height="650" viewBox="0 0 1360 650" aria-hidden="true">
+                <defs>
+                  <marker id="overview-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#7f8fa3"></path>
+                  </marker>
+                </defs>
+                <path class="overview-edge" d="M 198 224 L 230 224"></path>
+                <path class="overview-edge" d="M 314 185 L 314 118"></path>
+                <path class="overview-edge" d="M 398 224 L 462 224"></path>
+                <path class="overview-edge" d="M 600 224 L 660 224"></path>
+                <path class="overview-edge" d="M 612 165 C 640 70, 610 60, 598 60"></path>
+                <path class="overview-edge" d="M 430 60 C 398 60, 398 155, 462 192"></path>
+                <path class="overview-edge" d="M 828 224 L 880 224"></path>
+                <path class="overview-edge" d="M 1048 224 L 1100 224"></path>
+                <path class="overview-edge" d="M 1268 224 C 1320 224, 1320 56, 1180 56 C 920 56, 720 74, 600 194"></path>
+                <text class="overview-label" x="622" y="148">有</text>
+                <text class="overview-label" x="618" y="246">无</text>
+                <text class="overview-label" x="1175" y="82">升级后回去</text>
+                <text class="overview-label" x="326" y="143">新档时</text>
+              </svg>
+              ${fcNode("terminator", 30, 185, "开始", "启动自动化", "")}
+              ${fcNode("subroutine", 230, 162, "预处理", "属性开关：删除存档；默认不删档", "../panghu/ok_templates/3.png")}
+              ${fcNode("subroutine", 230, 36, "剧情处理模式", "属性开关：跳过剧情；关闭则点屏幕中间", "../panghu/ok_tasks/assets/3.png")}
+              ${fcNode("decision", 462, 149, "有阻塞？", "剧情 / 公告 / 弹窗", "")}
+              ${fcNode("guard", 430, 20, "处理阻塞", "跳过剧情或关闭弹窗，然后回到判断", "../panghu/ok_tasks/assets/3.png")}
+              ${fcNode("process", 660, 162, "做当前等级任务", "同一个任务节点；按当前画面继续", "../panghu/ok_tasks/assets/40.png")}
+              ${fcNode("subroutine", 880, 162, "清理任务直到无任务", "领取奖励 / 任务跳转；有则循环，无则退出", "../panghu/ok_tasks/assets/96.png")}
+              ${fcNode("subroutine", 1100, 162, "提交订单到升级窗口", "内部循环：有订单就交付，直到升级窗口", "../panghu/ok_tasks/assets/89.png")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderVerificationNotice(flow) {
+      const stopMissing = (flow.metadata || {}).stopConditionMissing;
+      if (!stopMissing) return "";
+      return `
+        <section class="notice">
+          <b>静态验证结论：</b>主图已经是同一个循环并且升级后会回到守卫；但当前还不能证明能自动跑到 30。
+          剩余阻塞：做当前等级任务仍引用 1-30 明细展开图，明细图还有生产/Product 占位节点；另外缺少当前等级/目标等级停止条件。
+          ${hasFreshStart ? "<br>删除存档不是单独任务入口；它在主任务属性里作为开关控制。" : ""}
+          <br>${escapeHtml(stopMissing)}
+        </section>
+      `;
+    }
+
+    function render(flow, subflows) {
+      const outgoing = edgeMap(flow.edges);
+      const nodes = flow.nodes || [];
+      const metadata = flow.metadata || {};
+      const levels = new Map((metadata.levels || []).map(item => [Number(item.level), item]));
+      const preflight = nodes.filter(node => levelOf(node) === 0);
+      const byLevel = new Map();
+      for (const node of nodes) {
+        const level = levelOf(node);
+        if (!level) continue;
+        if (!byLevel.has(level)) byLevel.set(level, []);
+        byLevel.get(level).push(node);
+      }
+      const placeholders = nodes.filter(node => node.enabled === false).length;
+      const actionNodes = nodes.filter(node => node.type === "action").length;
+      const html = `
+        ${renderRuntimeModel(flow, subflows)}
+        ${renderVerificationNotice(flow)}
+        <section class="panel summary">
+          <div class="metric"><b>${nodes.length}</b><span>flow_chart nodes</span></div>
+          <div class="metric"><b>${(flow.edges || []).length}</b><span>edges</span></div>
+          <div class="metric"><b>${byLevel.size}</b><span>levels</span></div>
+          <div class="metric"><b>${actionNodes}</b><span>action nodes</span></div>
+          <div class="metric"><b>${placeholders}</b><span>disabled placeholders</span></div>
+        </section>
+        <section class="panel source">
+          <div><b>${escapeHtml(flow.name)}</b></div>
+          <div>JSON: <code>${escapeHtml(flowJsonUrl)}</code></div>
+          <div>基础模板: <code>${escapeHtml((metadata.sources && metadata.sources.baseTemplates) || "")}</code></div>
+          <div>模板资产: <code>${escapeHtml((metadata.sources && metadata.sources.templateAssets) || "")}</code></div>
+          <div>LevelCfg: <code>${escapeHtml((metadata.sources && metadata.sources.levelCsv) || "")}</code></div>
+        </section>
+        ${renderStage("Preflight / Runtime Entry", preflight, outgoing, null)}
+        ${subflows.map(item => renderStage(`Subflow · ${item.path} · ${item.flow.name}`, item.flow.nodes || [], edgeMap(item.flow.edges), null)).join("")}
+        ${[...byLevel.keys()].sort((a, b) => a - b).map(level => {
+          return renderStage(`Level ${level}`, byLevel.get(level), outgoing, levels.get(level));
+        }).join("")}
+      `;
+      document.getElementById("app").className = "";
+      document.getElementById("app").innerHTML = html;
+    }
+
+    async function loadFlow() {
+      try {
+        const response = await fetch(flowJsonUrl, { cache: "no-store" });
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+        const flow = await response.json();
+        const guardPaths = (((flow.metadata || {}).runtimeGuards) || [])
+          .map(item => item.flow_path || item.path)
+          .filter(Boolean);
+        const flowPaths = [...new Set([
+          ...guardPaths,
+          "preflight_startup_flowchart.json",
+          "delete_save_flowchart.json",
+          "enter_game_flowchart.json",
+          "template_matching_level1_30_detail_flowchart.json",
+          ...(flow.nodes || [])
+          .filter(node => node.type === "run_flow_chart")
+          .map(node => node.params && (node.params.flow_path || node.params.path))
+          .filter(Boolean)
+        ])];
+        const subflows = [];
+        for (const path of flowPaths) {
+          const subResponse = await fetch(`../panghu/ok_tasks/flows/${path}`, { cache: "no-store" });
+          if (!subResponse.ok) throw new Error(`${path}: ${subResponse.status} ${subResponse.statusText}`);
+          subflows.push({ path, flow: await subResponse.json() });
+        }
+        render(flow, subflows);
+      } catch (error) {
+        document.getElementById("app").className = "notice";
+        document.getElementById("app").innerHTML = `
+          <b>无法直接加载 JSON。</b><br>
+          当前如果是 file:// 打开，Chrome 可能会拦截本地 JSON fetch。流程源已生成在
+          <code>panghu/ok_tasks/flows/template_matching_level1_30_flowchart.json</code>。<br>
+          可在仓库根目录运行 <code>python -m http.server 8780</code> 后访问
+          <code>http://127.0.0.1:8780/docs/template_matching_operation_flowchart.html</code>。
+          <pre>${escapeHtml(error.message)}</pre>
+        `;
+      }
+    }
+
+    loadFlow();
+  </script>
+</body>
+</html>

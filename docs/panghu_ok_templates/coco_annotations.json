@@ -1,0 +1,254 @@
+{
+  "images": [
+    {
+      "id": 4,
+      "file_name": "3.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 5,
+      "file_name": "0.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 6,
+      "file_name": "1.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 7,
+      "file_name": "4.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 8,
+      "file_name": "5.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 9,
+      "file_name": "6.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 10,
+      "file_name": "2.png",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 11,
+      "file_name": "7.png",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 5,
+      "category_id": 1,
+      "bbox": [
+        1719,
+        897,
+        137,
+        134
+      ],
+      "area": 18358,
+      "iscrowd": 0
+    },
+    {
+      "id": 2,
+      "image_id": 5,
+      "category_id": 5,
+      "bbox": [
+        1073,
+        533,
+        134,
+        97
+      ],
+      "area": 12998,
+      "iscrowd": 0
+    },
+    {
+      "id": 3,
+      "image_id": 4,
+      "category_id": 3,
+      "bbox": [
+        743,
+        777,
+        417,
+        70
+      ],
+      "area": 29190,
+      "iscrowd": 0
+    },
+    {
+      "id": 4,
+      "image_id": 6,
+      "category_id": 4,
+      "bbox": [
+        190,
+        824,
+        207,
+        180
+      ],
+      "area": 37260,
+      "iscrowd": 0
+    },
+    {
+      "id": 5,
+      "image_id": 7,
+      "category_id": 6,
+      "bbox": [
+        890,
+        255,
+        135,
+        90
+      ],
+      "area": 12150,
+      "iscrowd": 0
+    },
+    {
+      "id": 6,
+      "image_id": 8,
+      "category_id": 7,
+      "bbox": [
+        1811,
+        25,
+        90,
+        90
+      ],
+      "area": 8100,
+      "iscrowd": 0
+    },
+    {
+      "id": 7,
+      "image_id": 9,
+      "category_id": 8,
+      "bbox": [
+        0,
+        510,
+        230,
+        170
+      ],
+      "area": 39100,
+      "iscrowd": 0
+    },
+    {
+      "id": 8,
+      "image_id": 4,
+      "category_id": 2,
+      "bbox": [
+        1688,
+        239,
+        154,
+        172
+      ],
+      "area": 26488,
+      "iscrowd": 0
+    },
+    {
+      "id": 9,
+      "image_id": 10,
+      "category_id": 9,
+      "bbox": [
+        9,
+        880,
+        215,
+        87
+      ],
+      "area": 18705,
+      "iscrowd": 0
+    },
+    {
+      "id": 10,
+      "image_id": 10,
+      "category_id": 10,
+      "bbox": [
+        1809,
+        17,
+        94,
+        94
+      ],
+      "area": 8836,
+      "iscrowd": 0
+    },
+    {
+      "id": 11,
+      "image_id": 11,
+      "category_id": 11,
+      "bbox": [
+        1011,
+        788,
+        268,
+        119
+      ],
+      "area": 31892,
+      "iscrowd": 0
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "游戏Pad菜单",
+      "supercategory": ""
+    },
+    {
+      "id": 2,
+      "name": "开始界面_设置按钮",
+      "supercategory": ""
+    },
+    {
+      "id": 3,
+      "name": "点击开始游戏",
+      "supercategory": ""
+    },
+    {
+      "id": 4,
+      "name": "小麦",
+      "supercategory": ""
+    },
+    {
+      "id": 5,
+      "name": "空农田",
+      "supercategory": ""
+    },
+    {
+      "id": 6,
+      "name": "空农田_夜晚",
+      "supercategory": ""
+    },
+    {
+      "id": 7,
+      "name": "弹窗关闭按钮",
+      "supercategory": ""
+    },
+    {
+      "id": 8,
+      "name": "空农田_左侧夜晚",
+      "supercategory": ""
+    },
+    {
+      "id": 9,
+      "name": "删除存档",
+      "supercategory": ""
+    },
+    {
+      "id": 10,
+      "name": "关闭窗口",
+      "supercategory": ""
+    },
+    {
+      "id": 11,
+      "name": "确认删除存档",
+      "supercategory": ""
+    }
+  ]
+}

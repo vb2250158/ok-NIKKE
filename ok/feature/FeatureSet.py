@@ -1,4 +1,4 @@
-# FeatureSet.py
+﻿# FeatureSet.py
 import glob
 import json
 import math
@@ -9,13 +9,18 @@ import subprocess
 import threading
 
 import cv2
+from ok.util.image_io import cv_imread, cv_imwrite
 import numpy as np
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 from ok.feature.Box import Box, sort_boxes
 from ok.feature.Feature import Feature
-from ok.feature.VisualRuleTemplate import build_visual_rule_templates
+from ok.feature.VisualRuleTemplate import (
+    MIN_VISUAL_RULE_SAMPLES,
+    build_visual_rule_templates,
+    visual_rule_name_for_template,
+)
 from ok.gui.Communicate import communicate
 from ok.util.file import get_path_relative_to_exe
 from ok.util.logger import Logger
@@ -83,6 +88,7 @@ class FeatureSet:
         self.vcenter_features = vcenter_features if vcenter_features is not None else []
         self._processed_images = set()
         self._visual_rule_source_fingerprint = None
+        self._possible_visual_rule_names = None
 
         logger.debug(f'Loading features from {self.coco_json}')
 
@@ -94,6 +100,21 @@ class FeatureSet:
         self.default_horizontal_variance = default_horizontal_variance
         self.default_vertical_variance = default_vertical_variance
         self.lock = threading.Lock()
+
+    def set_coco_json(self, coco_json: str) -> bool:
+        resolved_coco_json = get_path_relative_to_exe(coco_json)
+        if os.path.abspath(resolved_coco_json) == os.path.abspath(self.coco_json):
+            return False
+        with self.lock:
+            self.coco_json = resolved_coco_json
+            self.feature_dict = {}
+            self.box_dict = {}
+            self.visual_rule_dict = {}
+            self._processed_images = set()
+            self._visual_rule_source_fingerprint = None
+            self._possible_visual_rule_names = None
+            self.load_success = os.path.exists(self.coco_json)
+        return True
 
     def feature_exists(self, feature_name: str) -> bool:
         self.ensure_feature(feature_name)
@@ -114,6 +135,7 @@ class FeatureSet:
                 self.visual_rule_dict = {}
                 self._processed_images = set()
                 self._visual_rule_source_fingerprint = None
+                self._possible_visual_rule_names = None
                 self.load_success = os.path.exists(self.coco_json)
         return self.load_success
 
@@ -142,6 +164,7 @@ class FeatureSet:
             self.visual_rule_dict = {}
             self._processed_images = set()
             self._visual_rule_source_fingerprint = None
+            self._possible_visual_rule_names = None
         features, boxes, compressed, self.load_success, image_keys = read_from_json(self.coco_json, self.width,
                                                                                    self.height,
                                                                                    self.hcenter_features,
@@ -198,12 +221,55 @@ class FeatureSet:
                 )
 
     def template_names(self):
-        self._refresh_if_visual_rule_sources_changed()
-        if not self.feature_dict and not self.visual_rule_dict:
-            self.process_data()
+        try:
+            self._refresh_if_visual_rule_sources_changed()
+            if not self.feature_dict and not self.visual_rule_dict:
+                self.process_data()
+        except Exception as e:
+            logger.debug(f'Failed to load feature data while listing template names: {e}')
         names = set(self.feature_dict.keys())
         names.update(self.visual_rule_dict.keys())
+        names.update(self._raw_template_names_from_coco_sources())
         return sorted(names)
+
+    def _raw_template_names_from_coco_sources(self):
+        names = set()
+        for coco_json in self._visual_rule_coco_sources():
+            try:
+                data = load_json(coco_json)
+            except Exception as e:
+                logger.debug(f'Failed to read template names from {coco_json}: {e}')
+                continue
+            names.update(
+                category.get("name")
+                for category in data.get("categories", [])
+                if category.get("name")
+            )
+        return names
+
+    def possible_visual_rule_names(self):
+        if self._possible_visual_rule_names is None:
+            group_counts = {}
+            for template_name in self._raw_template_names_from_coco_sources():
+                rule_name = visual_rule_name_for_template(template_name)
+                if rule_name:
+                    group_counts[rule_name] = group_counts.get(rule_name, 0) + 1
+            self._possible_visual_rule_names = {
+                rule_name
+                for rule_name, count in group_counts.items()
+                if count >= MIN_VISUAL_RULE_SAMPLES
+            }
+        return set(self._possible_visual_rule_names)
+
+    def visual_rules_loaded(self):
+        self._refresh_if_visual_rule_sources_changed()
+        return self._visual_rule_source_fingerprint is not None
+
+    def ensure_visual_rules(self):
+        self._refresh_if_visual_rule_sources_changed()
+        if self._visual_rule_source_fingerprint is None:
+            self.process_data()
+        return self.visual_rule_dict
 
     def ensure_feature(self, feature_name):
         self._refresh_if_visual_rule_sources_changed()
@@ -212,7 +278,11 @@ class FeatureSet:
         with self.lock:
             if feature_name not in self.feature_dict and feature_name not in self.visual_rule_dict:
                 self.process_data(feature_name)
-            if feature_name not in self.feature_dict and feature_name not in self.visual_rule_dict:
+            if (
+                feature_name not in self.feature_dict
+                and feature_name not in self.visual_rule_dict
+                and self._visual_rule_source_fingerprint is None
+            ):
                 self.process_data()
 
     def _refresh_if_visual_rule_sources_changed(self):
@@ -284,13 +354,28 @@ class FeatureSet:
             file_name = f"{category_name}.jpg"
             file_path = os.path.join(target_folder, file_name)
 
-            cv2.imwrite(file_path, image.mat)
+            cv_imwrite(file_path, image.mat)
 
     def get_feature_by_name(self, mat, name):
         self.check_size(mat)
         self.ensure_feature(name)
         rule = self.visual_rule_dict.get(name)
         return self.feature_dict.get(name) or (rule.feature if rule else None)
+
+    def _feature_search_box(self, feature, horizontal_variance: float, vertical_variance: float):
+        x_offset = self.width * horizontal_variance
+        y_offset = self.height * vertical_variance
+        if feature.scaling != 1:
+            if horizontal_variance == 0:
+                x_offset = 1
+            if vertical_variance == 0:
+                y_offset = 1
+
+        search_x1 = max(0, round(feature.x - x_offset))
+        search_y1 = max(0, round(feature.y - y_offset))
+        search_x2 = min(self.width, round(feature.x + feature.width + x_offset))
+        search_y2 = min(self.height, round(feature.y + feature.height + y_offset))
+        return Box(search_x1, search_y1, max(1, search_x2 - search_x1), max(1, search_y2 - search_y1))
 
     def find_one_feature(self, mat: np.ndarray, category_name, horizontal_variance: float = 0,
                          vertical_variance: float = 0, threshold: float = 0, use_gray_scale: bool = False, x=-1, y=-1,
@@ -318,6 +403,35 @@ class FeatureSet:
             template = feature.mat
         else:
             feature = None
+        alternative_features = list(getattr(feature, "alternative_features", []) or []) if feature is not None else []
+        if alternative_features and box is None and x == -1 and y == -1:
+            boxes = []
+            for candidate_feature in [feature] + alternative_features:
+                matched_boxes = self.find_one_feature(
+                    mat=mat,
+                    category_name=category_name,
+                    horizontal_variance=horizontal_variance,
+                    vertical_variance=vertical_variance,
+                    threshold=threshold,
+                    use_gray_scale=use_gray_scale,
+                    box=self._feature_search_box(candidate_feature, horizontal_variance, vertical_variance),
+                    canny_lower=canny_lower,
+                    canny_higher=canny_higher,
+                    frame_processor=frame_processor,
+                    template=candidate_feature.mat,
+                    mask_function=mask_function,
+                    match_method=match_method,
+                    screenshot=screenshot,
+                    limit=limit,
+                    target_height=target_height,
+                )
+                for matched_box in matched_boxes:
+                    setattr(matched_box, "matched_feature", candidate_feature)
+                boxes.extend(matched_boxes)
+            boxes = sorted(boxes, key=lambda candidate_box: float(candidate_box.confidence or 0), reverse=True)
+            if limit > 0:
+                boxes = boxes[:limit]
+            return sort_boxes(boxes)
         if box is not None:
             search_x1 = max(box.x, 0)
             search_y1 = max(box.y, 0)
@@ -338,19 +452,11 @@ class FeatureSet:
             search_y1 = 0
             search_y2, search_x2 = mat.shape[:2]
         else:
-            x_offset = self.width * horizontal_variance
-            y_offset = self.height * vertical_variance
-            if feature.scaling != 1:
-                if horizontal_variance == 0:
-                    x_offset = 1
-                if vertical_variance == 0:
-                    y_offset = 1
-
-            search_x1 = max(0, round(feature.x - x_offset))
-            search_y1 = max(0, round(feature.y - y_offset))
-            feature_width, feature_height = feature.width, feature.height
-            search_x2 = min(self.width, round(feature.x + feature_width + x_offset))
-            search_y2 = min(self.height, round(feature.y + feature_height + y_offset))
+            search_box = self._feature_search_box(feature, horizontal_variance, vertical_variance)
+            search_x1 = search_box.x
+            search_y1 = search_box.y
+            search_x2 = search_box.x + search_box.width
+            search_y2 = search_box.y + search_box.height
 
         search_area = mat[search_y1:search_y2, search_x1:search_x2, :3]
         prepare_time = time.time()
@@ -503,19 +609,19 @@ def read_from_json(coco_json, width=-1, height=-1, hcenter_features=None, vcente
         if target_category_name and image_id not in target_image_ids:
             continue
         image_key = (image_key_prefix, os.path.abspath(coco_json), image_id)
-        if processed_images and image_key in processed_images:
+        if processed_images and image_key in processed_images and not target_category_name:
             loaded_image_keys.add(image_key)
             continue
         image_path = str(os.path.join(coco_folder, file_name))
         if ok_compressed is None:
             with Image.open(image_path) as img:
                 ok_compressed = 'ok_compressed' in img.info.keys()
-            if any(ord(ch) > 127 for ch in image_path):
-                whole_image = cv2.imdecode(np.fromfile(image_path, dtype=np.uint8), cv2.IMREAD_COLOR)
-            else:
-                whole_image = cv2.imread(image_path)
-            if whole_image is None:
-                whole_image = cv2.imdecode(np.fromfile(image_path, dtype=np.uint8), cv2.IMREAD_COLOR)
+        if any(ord(ch) > 127 for ch in image_path):
+            whole_image = cv2.imdecode(np.fromfile(image_path, dtype=np.uint8), cv2.IMREAD_COLOR)
+        else:
+            whole_image = cv_imread(image_path)
+        if whole_image is None:
+            whole_image = cv2.imdecode(np.fromfile(image_path, dtype=np.uint8), cv2.IMREAD_COLOR)
         if whole_image is None:
             logger.error(f'Could not read image {image_path}')
             raise ValueError(f'Could not read image {image_path}')
@@ -525,6 +631,9 @@ def read_from_json(coco_json, width=-1, height=-1, hcenter_features=None, vcente
 
         for annotation in annotations_by_image.get(image_id, []):
             category_id = annotation['category_id']
+            category_name = category_map[category_id]
+            if target_category_name and category_name != target_category_name:
+                continue
             bbox = annotation['bbox']
             x, y, w, h = bbox
 
@@ -532,8 +641,6 @@ def read_from_json(coco_json, width=-1, height=-1, hcenter_features=None, vcente
 
             x, y = round(x), round(y)
             h, w, _ = image.shape
-
-            category_name = category_map[category_id]
 
             is_hcenter = 'hcenter' in category_name or (hcenter_features and category_name in hcenter_features)
             is_vcenter = 'vcenter' in category_name or (vcenter_features and category_name in vcenter_features)
@@ -555,14 +662,20 @@ def read_from_json(coco_json, width=-1, height=-1, hcenter_features=None, vcente
                 if existing_box.x == x and existing_box.y == y and existing_box.width == image.shape[
                     1] and existing_box.height == image.shape[0]:
                     continue
-                raise ValueError(f"Multiple boxes found for category {category_name}")
+                alternative_features = getattr(feature_dict[category_name], "alternative_features", None)
+                if alternative_features is None:
+                    alternative_features = []
+                    setattr(feature_dict[category_name], "alternative_features", alternative_features)
+                alternative_features.append(Feature(image, x, y, scale))
+                logger.warning(f"Multiple boxes found for category {category_name}; keeping as alternative local sample")
+                continue
             feature_dict[category_name] = Feature(image, x, y, scale)
             box_dict[category_name] = Box(x, y, image.shape[1], image.shape[0], name=category_name)
 
     return feature_dict, box_dict, ok_compressed, load_success, loaded_image_keys
 
 def load_json(coco_json):
-    with open(coco_json, 'r', encoding='utf-8') as file:
+    with open(coco_json, 'r', encoding='utf-8-sig') as file:
         data = json.load(file)
         for images in data['images']:
             images['file_name'] = un_fk_label_studio_path(images['file_name'])
@@ -808,7 +921,7 @@ def compress_coco(coco_json) -> None:
         h = img_info.get('height')
         
         if w is None or h is None:
-            tmp_img = cv2.imread(img_path)
+            tmp_img = cv_imread(img_path)
             if tmp_img is not None:
                 h, w = tmp_img.shape[:2]
                 img_info['width'] = w
@@ -865,7 +978,7 @@ def compress_coco(coco_json) -> None:
             for img_id in page['image_ids']:
                 img_info = image_info_map[img_id]
                 src_path = os.path.join(coco_folder, img_info['file_name'])
-                src_img = cv2.imread(src_path)
+                src_img = cv_imread(src_path)
 
                 if src_img is None:
                     continue

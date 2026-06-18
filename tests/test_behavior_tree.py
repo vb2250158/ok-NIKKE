@@ -742,6 +742,118 @@ def test_builtin_template_visible_and_click_template_use_task_api():
     assert task.clicks == [(task.found_box, 0.25, 0.75, 1.0)]
 
 
+def test_template_visible_rule_ref_uses_visual_rule_feature_matching():
+    rule_feature = SimpleNamespace(
+        mat=np.full((4, 5, 3), 127, dtype=np.uint8),
+        mask=np.full((4, 5), 255, dtype=np.uint8),
+    )
+    rule_box = SimpleNamespace(x=1, y=2, width=5, height=4, name="Farm")
+    feature_set = SimpleNamespace(
+        visual_rule_dict={
+            "Farm": SimpleNamespace(feature=rule_feature, box=rule_box, sample_names=[]),
+        },
+        feature_dict={"Farm": object()},
+        checked_frame=None,
+        check_size=lambda frame: setattr(feature_set, "checked_frame", frame),
+    )
+
+    class RuleTemplateTask(TemplateTask):
+        def __init__(self):
+            super().__init__()
+            self.executor = SimpleNamespace(
+                feature_set=feature_set,
+                frame=np.zeros((12, 12, 3), dtype=np.uint8),
+            )
+            self.find_feature_calls = []
+            self.rule_box = SimpleNamespace(x=10, y=20, width=30, height=40, confidence=0.91, name="")
+
+        def find_feature(self, **kwargs):
+            self.find_feature_calls.append(kwargs)
+            if kwargs.get("feature_name") == "Farm" and kwargs.get("template") is rule_feature.mat:
+                assert kwargs["mask_function"](rule_feature) is rule_feature.mask
+                return [self.rule_box]
+            return []
+
+    tree = {
+        "schemaVersion": 1,
+        "uid": "tree",
+        "name": "rule",
+        "root": {
+            "uid": "root",
+            "type": "condition",
+            "name": "rule visible",
+            "params": {
+                "condition": "template_visible",
+                "template": {"name": "Farm", "type": "rule"},
+                "threshold": 0.5,
+            },
+        },
+    }
+    task = RuleTemplateTask()
+
+    status = BehaviorTreeRunner(task, tree).run()
+
+    assert status == BehaviorTreeStatus.SUCCESS
+    assert task.find_calls == []
+    assert feature_set.checked_frame is task.executor.frame
+    assert len(task.find_feature_calls) == 1
+    assert task.find_feature_calls[0]["threshold"] == 0.5
+    assert task.rule_box.name == "Farm"
+
+
+def test_templates_visible_preserves_rule_ref_items():
+    rule_feature = SimpleNamespace(
+        mat=np.full((4, 5, 3), 127, dtype=np.uint8),
+        mask=np.full((4, 5), 255, dtype=np.uint8),
+    )
+    feature_set = SimpleNamespace(
+        visual_rule_dict={
+            "Farm": SimpleNamespace(feature=rule_feature, sample_names=[]),
+        },
+        feature_dict={},
+        check_size=lambda frame: None,
+    )
+
+    class RuleTemplateTask(TemplateTask):
+        def __init__(self):
+            super().__init__()
+            self.executor = SimpleNamespace(
+                feature_set=feature_set,
+                frame=np.zeros((12, 12, 3), dtype=np.uint8),
+            )
+            self.visible_templates = {"Confirm"}
+            self.find_feature_calls = []
+
+        def find_feature(self, **kwargs):
+            self.find_feature_calls.append(kwargs)
+            return [SimpleNamespace(x=10, y=20, width=30, height=40, confidence=0.91, name="")]
+
+    tree = {
+        "schemaVersion": 1,
+        "uid": "tree",
+        "name": "rule list",
+        "root": {
+            "uid": "root",
+            "type": "condition",
+            "name": "templates visible",
+            "params": {
+                "condition": "templates_visible",
+                "templates": [
+                    {"name": "Farm", "type": "rule"},
+                    "Confirm",
+                ],
+            },
+        },
+    }
+    task = RuleTemplateTask()
+
+    status = BehaviorTreeRunner(task, tree).run()
+
+    assert status == BehaviorTreeStatus.SUCCESS
+    assert [call[0] for call in task.find_calls] == ["Confirm"]
+    assert [call["feature_name"] for call in task.find_feature_calls] == ["Farm"]
+
+
 def test_wait_template_gone_succeeds_when_template_is_not_visible():
     tree = {
         "schemaVersion": 1,
@@ -1089,6 +1201,82 @@ def test_drag_template_to_template_can_drag_until_no_target_matches():
     assert len(task.swipes) == 3
     assert task.swipes[0] == (30, 50, 140, 260, 0.4, 0.6, 0)
     assert task.swipes[-1] == (30, 50, 340, 460, 0.4, 0.6, 0)
+
+
+def test_drag_relative_to_template_uses_relative_source_and_target_box():
+    tree = {
+        "schemaVersion": 1,
+        "uid": "tree",
+        "name": "drag relative to template",
+        "root": {
+            "uid": "root",
+            "type": "action",
+            "name": "drag",
+            "params": {
+                "action": "drag_relative_to_template",
+                "from_x": 0.25,
+                "from_y": 0.4,
+                "target_template": "Field",
+                "target_relative_x": 0.25,
+                "target_relative_y": 0.75,
+                "duration": 0.4,
+                "after_sleep": 0.6,
+            },
+        },
+    }
+
+    task = TemplateTask()
+    task.visible_templates = {"Field"}
+    task.found_box = DummyBox(100, 200, 80, 120)
+
+    status = BehaviorTreeRunner(task, tree).run()
+
+    assert status == BehaviorTreeStatus.SUCCESS
+    assert task.swipes == [(250, 200, 120, 290, 0.4, 0.6, 0)]
+
+
+def test_drag_relative_to_template_can_drag_until_no_target_matches():
+    tree = {
+        "schemaVersion": 1,
+        "uid": "tree",
+        "name": "drag relative to all targets",
+        "root": {
+            "uid": "root",
+            "type": "action",
+            "name": "drag all",
+            "params": {
+                "action": "drag_relative_to_template",
+                "from_x": 0.25,
+                "from_y": 0.4,
+                "target_template": "Field",
+                "drag_all_targets": True,
+                "max_drag_count": 6,
+                "duration": 0.4,
+                "after_sleep": 0.6,
+            },
+        },
+    }
+
+    task = TemplateTask()
+    targets = [
+        DummyBox(100, 200, 80, 120),
+        DummyBox(200, 300, 80, 120),
+        DummyBox(300, 400, 80, 120),
+    ]
+
+    def find_one(feature_name=None, **kwargs):
+        if feature_name == "Field" and targets:
+            return targets.pop(0)
+        return None
+
+    task.find_one = find_one
+
+    status = BehaviorTreeRunner(task, tree).run()
+
+    assert status == BehaviorTreeStatus.SUCCESS
+    assert len(task.swipes) == 3
+    assert task.swipes[0] == (250, 200, 140, 260, 0.4, 0.6, 0)
+    assert task.swipes[-1] == (250, 200, 340, 460, 0.4, 0.6, 0)
 
 
 def test_click_level_up_confirm_uses_target_level_ocr_regex():

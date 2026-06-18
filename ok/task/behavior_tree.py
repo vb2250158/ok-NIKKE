@@ -12,7 +12,8 @@ from typing import Callable
 import cv2
 from qfluentwidgets import FluentIcon
 
-from ok.feature.Box import Box
+from ok.feature.Box import Box, deduplicate_boxes, find_highest_confidence_box
+from ok.feature.TemplateRef import TEMPLATE_REF_TYPE_RULE, template_ref_name, template_ref_type
 from ok.gui.Communicate import communicate
 from ok.task.task import BaseTask
 from ok.task.ocr_errors import OCRUnavailableError
@@ -374,11 +375,22 @@ def behavior_tree_node_param_specs(node: dict, registry: BehaviorTreeRegistry | 
     return list(spec.params if spec else ())
 
 
-def _template_name(params: dict):
+def _template_value(params: dict):
     return params.get("template") or params.get("feature") or params.get("name")
 
 
-def _template_params(params: dict, template: str):
+def _template_name(params: dict):
+    return template_ref_name(_template_value(params))
+
+
+def _template_type(params: dict):
+    explicit_type = params.get("template_type") or params.get("feature_type")
+    if explicit_type:
+        return str(explicit_type).strip()
+    return template_ref_type(_template_value(params))
+
+
+def _template_params(params: dict, template):
     scoped = dict(params)
     scoped["template"] = template
     return scoped
@@ -403,17 +415,90 @@ def _find_template(context: BehaviorTreeContext, params: dict):
     horizontal_variance = float(params.get("horizontal_variance", 0) or 0)
     vertical_variance = float(params.get("vertical_variance", 0) or 0)
     use_gray_scale = bool(params.get("use_gray_scale", False))
-    found = context.task.find_one(
-        template,
-        horizontal_variance=horizontal_variance,
-        vertical_variance=vertical_variance,
-        threshold=threshold,
-        use_gray_scale=use_gray_scale,
-        box=box,
-    )
+    if _template_type(params) == TEMPLATE_REF_TYPE_RULE:
+        found = _find_visual_rule_template(
+            context,
+            template,
+            horizontal_variance=horizontal_variance,
+            vertical_variance=vertical_variance,
+            threshold=threshold,
+            use_gray_scale=use_gray_scale,
+            box=box,
+        )
+    else:
+        found = context.task.find_one(
+            template,
+            horizontal_variance=horizontal_variance,
+            vertical_variance=vertical_variance,
+            threshold=threshold,
+            use_gray_scale=use_gray_scale,
+            box=box,
+        )
     context.blackboard["last_template"] = template
     context.blackboard["last_box"] = found
     return found
+
+
+def _find_visual_rule_template(context: BehaviorTreeContext, template: str, **kwargs):
+    feature_set = context.task.executor.feature_set
+    frame = getattr(context.task.executor, "frame", None)
+    if frame is None:
+        frame = getattr(context.task, "frame", None)
+    features = _visual_rule_match_features(feature_set, frame, template)
+    if not features:
+        return None
+    boxes = []
+    for match_feature in features:
+        match_template = getattr(match_feature, "mat", None)
+        if match_template is None:
+            continue
+
+        def mask_function(_template, current_feature=match_feature):
+            return getattr(current_feature, "mask", None)
+
+        matched = context.task.find_feature(
+            feature_name=template,
+            template=match_template,
+            mask_function=mask_function,
+            **kwargs,
+        )
+        for box in matched or []:
+            setattr(box, "matched_feature", match_feature)
+            box.name = template
+        boxes.extend(matched or [])
+    boxes = sorted(boxes, key=lambda box: float(getattr(box, "confidence", 0) or 0), reverse=True)
+    boxes = deduplicate_boxes(boxes)
+    return find_highest_confidence_box(boxes) if boxes else None
+
+
+def _visual_rule_match_features(feature_set, frame, template):
+    check_size = getattr(feature_set, "check_size", None)
+    if frame is not None and callable(check_size):
+        check_size(frame)
+    visual_rules = getattr(feature_set, "visual_rule_dict", None)
+    if not isinstance(visual_rules, dict) or template not in visual_rules:
+        ensure_feature = getattr(feature_set, "ensure_feature", None)
+        if callable(ensure_feature):
+            ensure_feature(template)
+            visual_rules = getattr(feature_set, "visual_rule_dict", None)
+    if not isinstance(visual_rules, dict) or template not in visual_rules:
+        process_data = getattr(feature_set, "process_data", None)
+        if callable(process_data):
+            process_data()
+            visual_rules = getattr(feature_set, "visual_rule_dict", None)
+    if not isinstance(visual_rules, dict) or template not in visual_rules:
+        return []
+    rule = visual_rules[template]
+    features = []
+    rule_feature = getattr(rule, "feature", None)
+    if rule_feature is not None:
+        features.append(rule_feature)
+    feature_dict = getattr(feature_set, "feature_dict", {}) or {}
+    for sample_name in getattr(rule, "sample_names", []) or []:
+        sample_feature = feature_dict.get(sample_name)
+        if sample_feature is not None and sample_feature not in features:
+            features.append(sample_feature)
+    return features
 
 
 def _resolve_ocr_box(context: BehaviorTreeContext, params: dict):
@@ -837,6 +922,19 @@ def _action_drag_template_to_template(context: BehaviorTreeContext, params: dict
     return True
 
 
+def _action_drag_relative_to_template(context: BehaviorTreeContext, params: dict) -> bool:
+    target_template = params.get("target_template") or params.get("to_template") or params.get("template")
+    if not target_template:
+        raise BehaviorTreeValidationError("drag_relative_to_template requires target_template")
+    if bool(params.get("drag_all_targets", params.get("all_targets", False))):
+        return _action_drag_relative_to_all_targets(context, params, target_template)
+    target_box = _find_template(context, _template_params(params, target_template))
+    if target_box is None:
+        return False
+    _drag_relative_to_box(context, params, target_box)
+    return True
+
+
 def _action_drag_template_to_all_targets(
         context: BehaviorTreeContext,
         params: dict,
@@ -861,6 +959,22 @@ def _action_drag_template_to_all_targets(
     return dragged_count > 0
 
 
+def _action_drag_relative_to_all_targets(context: BehaviorTreeContext, params: dict, target_template: str) -> bool:
+    max_drag_count = int(params.get("max_drag_count", params.get("repeat", 20)) or 20)
+    target_recheck_sleep = float(params.get("target_recheck_sleep", 0) or 0)
+    dragged_count = 0
+    while max_drag_count <= 0 or dragged_count < max_drag_count:
+        target_box = _find_template(context, _template_params(params, target_template))
+        if target_box is None:
+            break
+        _drag_relative_to_box(context, params, target_box)
+        dragged_count += 1
+        if target_recheck_sleep > 0:
+            context.task.sleep(target_recheck_sleep)
+    context.blackboard["last_drag_count"] = dragged_count
+    return dragged_count > 0
+
+
 def _drag_between_boxes(context: BehaviorTreeContext, params: dict, source_box, target_box):
     source_relative_x = float(params.get("source_relative_x", params.get("relative_x", 0.5)))
     source_relative_y = float(params.get("source_relative_y", params.get("relative_y", 0.5)))
@@ -874,6 +988,26 @@ def _drag_between_boxes(context: BehaviorTreeContext, params: dict, source_box, 
     context.task.swipe(
         from_x,
         from_y,
+        to_x,
+        to_y,
+        duration=duration,
+        after_sleep=after_sleep,
+        settle_time=settle_time,
+    )
+
+
+def _drag_relative_to_box(context: BehaviorTreeContext, params: dict, target_box):
+    from_x = float(params.get("from_x", params.get("x1", 0.5)))
+    from_y = float(params.get("from_y", params.get("y1", 0.5)))
+    target_relative_x = float(params.get("target_relative_x", params.get("relative_x", 0.5)))
+    target_relative_y = float(params.get("target_relative_y", params.get("relative_y", 0.5)))
+    duration = float(params.get("duration", 0.5))
+    settle_time = float(params.get("settle_time", 0))
+    after_sleep = float(params.get("after_sleep", 0.2))
+    to_x, to_y = target_box.relative_with_variance(target_relative_x, target_relative_y)
+    context.task.swipe(
+        int(context.task.width * from_x),
+        int(context.task.height * from_y),
         to_x,
         to_y,
         duration=duration,
@@ -1105,6 +1239,24 @@ default_behavior_tree_registry.register_action(
         BehaviorTreeParamSpec("max_drag_count", "int", "Max Drag Count", 20),
         BehaviorTreeParamSpec("source_relative_x", "float", "Source Relative X", 0.5),
         BehaviorTreeParamSpec("source_relative_y", "float", "Source Relative Y", 0.5),
+        BehaviorTreeParamSpec("target_relative_x", "float", "Target Relative X", 0.5),
+        BehaviorTreeParamSpec("target_relative_y", "float", "Target Relative Y", 0.5),
+        BehaviorTreeParamSpec("threshold", "float", "Threshold", 0),
+        BehaviorTreeParamSpec("duration", "float", "Duration", 0.5),
+        BehaviorTreeParamSpec("settle_time", "float", "Settle Time", 0),
+        BehaviorTreeParamSpec("target_recheck_sleep", "float", "Target Recheck Sleep", 0),
+        BehaviorTreeParamSpec("after_sleep", "float", "After Sleep", 0.2),
+    ),
+)
+default_behavior_tree_registry.register_action(
+    "drag_relative_to_template",
+    _action_drag_relative_to_template,
+    params=(
+        BehaviorTreeParamSpec("from_x", "float", "From X", 0.5),
+        BehaviorTreeParamSpec("from_y", "float", "From Y", 0.8),
+        BehaviorTreeParamSpec("target_template", "template", "Target Template", "", True),
+        BehaviorTreeParamSpec("drag_all_targets", "bool", "Drag All Targets", False),
+        BehaviorTreeParamSpec("max_drag_count", "int", "Max Drag Count", 20),
         BehaviorTreeParamSpec("target_relative_x", "float", "Target Relative X", 0.5),
         BehaviorTreeParamSpec("target_relative_y", "float", "Target Relative Y", 0.5),
         BehaviorTreeParamSpec("threshold", "float", "Threshold", 0),

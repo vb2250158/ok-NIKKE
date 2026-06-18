@@ -81,6 +81,8 @@ def test_save_tree_commits_selected_node_json(tmp_path):
     tab = setup_tab(tmp_path)
     tab.create_tree()
     root = tab.tree_widget.topLevelItem(0)
+    root = tab.tree_widget.topLevelItem(0)
+    root = tab.tree_widget.topLevelItem(0)
     tab.tree_widget.setCurrentItem(root)
     node = json.loads(tab.node_json_edit.toPlainText())
     node["name"] = "改名根节点"
@@ -92,6 +94,47 @@ def test_save_tree_commits_selected_node_json(tmp_path):
     saved = json.loads(open(tab.current_path, encoding="utf-8").read())
     assert saved["root"]["name"] == "改名根节点"
     assert saved["root"]["uid"] != "用户不应该改掉 uid"
+
+
+def test_undo_redo_restores_behavior_tree_node_structure_and_properties(tmp_path):
+    tab = setup_tab(tmp_path)
+    tab.create_tree()
+    root = tab.tree_widget.topLevelItem(0)
+    tab.tree_widget.setCurrentItem(root)
+    root_uid = root.data(0, Qt.UserRole)
+    original_child_uids = [
+        child.get("uid")
+        for child in tab.tree_data["root"].get("children") or []
+    ]
+
+    tab.add_child_node()
+    child = tab.tree_widget.currentItem()
+    child_uid = child.data(0, Qt.UserRole)
+
+    tab.undo_visual_flow_edit()
+
+    assert tab.tree_data["root"]["uid"] == root_uid
+    assert [child.get("uid") for child in tab.tree_data["root"].get("children") or []] == original_child_uids
+    assert child_uid not in tab.node_by_uid
+
+    tab.redo_visual_flow_edit()
+
+    assert child_uid in tab.node_by_uid
+    assert tab.tree_widget.currentItem().data(0, Qt.UserRole) == child_uid
+
+    tab.selected_node_name_edit.setText("可撤回行为节点")
+
+    assert tab.node_by_uid[child_uid]["name"] == "可撤回行为节点"
+
+    tab.undo_visual_flow_edit()
+
+    assert tab.node_by_uid[child_uid]["name"] != "可撤回行为节点"
+    assert tab.selected_node_name_edit.text() != "可撤回行为节点"
+
+    tab.redo_visual_flow_edit()
+
+    assert tab.node_by_uid[child_uid]["name"] == "可撤回行为节点"
+    assert tab.selected_node_name_edit.text() == "可撤回行为节点"
 
 
 def test_node_property_panel_reflects_params_and_updates_json(tmp_path):
@@ -187,6 +230,52 @@ def test_condition_node_uses_template_annotation_list_editor(tmp_path):
 
     node = json.loads(tab.node_json_edit.toPlainText())
     assert node["params"]["templates"] == ["Start", "Confirm"]
+
+
+def test_template_param_editors_preserve_visual_rule_template_refs(tmp_path):
+    tab = setup_tab(tmp_path)
+    og.executor.feature_set = SimpleNamespace(
+        feature_dict={"Farm": object(), "Farm_1": object(), "Farm_2": object(), "Confirm": object()},
+        visual_rule_dict={"Farm": object()},
+    )
+    tab.reload_templates()
+    tab.create_tree()
+    root = tab.tree_widget.topLevelItem(0)
+    tab.tree_widget.setCurrentItem(root)
+    tab.node_type_combo.set_current_node_type("condition")
+
+    tab.add_child_node()
+
+    child = tab.tree_widget.topLevelItem(0).child(1)
+    tab.tree_widget.setCurrentItem(child)
+    templates_widget = tab.param_widgets["templates"][1]
+    rule_combo = templates_widget.rows[0][1]
+    assert rule_combo.findText("规则模板  Farm") >= 0
+    assert rule_combo.findText("Farm") >= 0
+
+    rule_combo.setCurrentText("规则模板  Farm")
+    templates_widget.add_row("Confirm")
+
+    node = json.loads(tab.node_json_edit.toPlainText())
+    assert node["params"]["templates"] == [
+        {"name": "Farm", "type": "rule"},
+        "Confirm",
+    ]
+
+    root = tab.tree_widget.topLevelItem(0)
+    tab.tree_widget.setCurrentItem(root)
+    tab.node_type_combo.set_current_node_type("action")
+    tab.add_child_node()
+    action = tab.tree_widget.topLevelItem(0).child(tab.tree_widget.topLevelItem(0).childCount() - 1)
+    tab.tree_widget.setCurrentItem(action)
+    action_combo = tab.param_widgets["action"][1]
+    action_combo.setCurrentIndex(action_combo.findData("click_template"))
+    app().processEvents()
+    template_combo = tab.param_widgets["template"][1]
+    template_combo.setCurrentText("规则模板  Farm")
+
+    node = json.loads(tab.node_json_edit.toPlainText())
+    assert node["params"]["template"] == {"name": "Farm", "type": "rule"}
 
 
 def test_node_type_dropdown_uses_cascading_categories_and_stable_values(tmp_path):
@@ -410,6 +499,31 @@ def test_graph_canvas_left_drag_on_blank_area_pans_view(tmp_path):
     assert tab.graph_view.verticalScrollBar().value() != start_v
 
 
+def test_behavior_tree_canvas_toolbar_stays_fixed_when_view_scrolls_and_zooms(tmp_path):
+    app_instance = app()
+    tab = setup_tab(tmp_path)
+    tab.create_tree()
+    tab.graph_view.resize(420, 320)
+    tab.graph_view.show()
+    tab.graph_view.setSceneRect(0, 0, 2000, 1800)
+    app_instance.processEvents()
+    tab.position_canvas_node_toolbar()
+    before_rect = tab.canvas_node_toolbar.geometry()
+    before_viewport_rect = tab.graph_view.viewport().geometry()
+
+    tab.graph_view.horizontalScrollBar().setValue(500)
+    tab.graph_view.verticalScrollBar().setValue(480)
+    tab.graph_view.scale(1.2, 1.2)
+    tab.graph_view.zoom = 1.2
+    tab.position_canvas_node_toolbar()
+
+    assert before_rect.top() == before_viewport_rect.top() + 12
+    assert before_rect.right() <= before_viewport_rect.right()
+    viewport_rect = tab.graph_view.viewport().geometry()
+    assert tab.canvas_node_toolbar.geometry().top() == viewport_rect.top() + 12
+    assert tab.canvas_node_toolbar.geometry().right() <= viewport_rect.right()
+
+
 def test_graph_canvas_ctrl_wheel_zooms_view(tmp_path):
     class WheelEvent:
         def __init__(self):
@@ -552,6 +666,8 @@ def test_running_tree_disables_editor_until_stopped(tmp_path):
 
     assert not tab.save_button.isEnabled()
     assert not tab.selected_node_type_combo.isEnabled()
+    assert not tab.node_type_combo.isEnabled()
+    assert not tab.add_child_button.isEnabled()
     assert tab.stop_button.isEnabled()
 
     tab.stop_running_tree()
@@ -559,3 +675,5 @@ def test_running_tree_disables_editor_until_stopped(tmp_path):
     assert removed == [task]
     assert tab.save_button.isEnabled()
     assert tab.selected_node_type_combo.isEnabled()
+    assert tab.node_type_combo.isEnabled()
+    assert tab.add_child_button.isEnabled()

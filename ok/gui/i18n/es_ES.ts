@@ -3377,5 +3377,25 @@
             <source>Stop Task</source>
             <translation>Stop Task</translation>
         </message>
+        <message>
+            <source>Info</source>
+            <translation>Información</translation>
+        </message>
+        <message>
+            <source>Visual Flow Info</source>
+            <translation>Información del flujo visual</translation>
+        </message>
+        <message>
+            <source>Flow Chart Info</source>
+            <translation>Información del diagrama de flujo</translation>
+        </message>
+        <message>
+            <source>Behavior Tree Info</source>
+            <translation>Información del árbol de comportamiento</translation>
+        </message>
+        <message>
+            <source>Add Node</source>
+            <translation>Agregar nodo</translation>
+        </message>
     </context>
 </TS>
