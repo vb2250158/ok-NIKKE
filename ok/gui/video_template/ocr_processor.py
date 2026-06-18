@@ -21,6 +21,10 @@ class OcrCancelled(Exception):
 
 
 VIDEO_TEMPLATE_OCR_TARGET_HEIGHT = 0
+CLICK_BEFORE_SECONDS = 0.45
+CLICK_AFTER_SECONDS = 0.20
+DRAG_BEFORE_SECONDS = 0.35
+DRAG_AFTER_SECONDS = 0.20
 
 
 class VideoTemplateOcrProcessor:
@@ -141,8 +145,8 @@ def build_operation_frame_specs(events, duration):
         if event_type == "click":
             points = [{"x": event.get("x"), "y": event.get("y"), "role": "click"}]
             specs.extend([
-                frame_spec(event_id, "click_before", "click", event.get("time", 0) - 0.12, duration, points),
-                frame_spec(event_id, "click_after", "click", event.get("time", 0) + 0.20, duration, points),
+                frame_spec(event_id, "click_before", "click", event.get("time", 0) - CLICK_BEFORE_SECONDS, duration, points),
+                frame_spec(event_id, "click_after", "click", event.get("time", 0) + CLICK_AFTER_SECONDS, duration, points),
             ])
         elif event_type == "drag":
             start = float(event.get("time", 0) or 0)
@@ -155,11 +159,11 @@ def build_operation_frame_specs(events, duration):
             ]
             points = start_points + end_points
             specs.extend([
-                frame_spec(event_id, "drag_start_before", "drag", start - 0.12, duration, start_points),
-                frame_spec(event_id, "drag_start_after", "drag", start + 0.12, duration, start_points),
+                frame_spec(event_id, "drag_start_before", "drag", start - DRAG_BEFORE_SECONDS, duration, start_points),
+                frame_spec(event_id, "drag_start_after", "drag", start + CLICK_AFTER_SECONDS, duration, start_points),
                 frame_spec(event_id, "drag_mid", "drag", start + (end - start) * 0.5, duration, points),
-                frame_spec(event_id, "drag_end_before", "drag", end - 0.08, duration, end_points),
-                frame_spec(event_id, "drag_end_after", "drag", end + 0.20, duration, end_points),
+                frame_spec(event_id, "drag_end_before", "drag", end - DRAG_BEFORE_SECONDS, duration, end_points),
+                frame_spec(event_id, "drag_end_after", "drag", end + DRAG_AFTER_SECONDS, duration, end_points),
             ])
             for index, path_point in enumerate(sample_drag_path_points(event.get("path") or []), start=1):
                 path_points = points + [{
